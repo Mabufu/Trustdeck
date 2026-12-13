@@ -5,7 +5,7 @@
 
 A Windower 4 add-on for Final Fantasy XI. Save the trusts in your current party, build ordered profiles from learned spells, and summon missing members with a click.
 
-**[Download TrustDeck](https://github.com/Mabufu/Trustdeck/raw/refs/heads/main/TrustDeck.zip)** · [Release notes](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.0) · [User guide](TrustDeck/README.md) · [Preview all eight themes](docs/gallery.png)
+**[Download TrustDeck 1.0.1](https://github.com/Mabufu/Trustdeck/raw/refs/tags/v1.0.1/TrustDeck.zip)** · [Release notes](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.1) · [Changelog](CHANGELOG.md) · [User guide](TrustDeck/README.md) · [Preview all eight themes](docs/gallery.png)
 
 ## Quick start
 

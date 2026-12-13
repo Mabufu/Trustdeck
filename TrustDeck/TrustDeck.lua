@@ -1,6 +1,6 @@
 _addon.name = 'TrustDeck'
 _addon.author = 'Codex'
-_addon.version = '1.0.0'
+_addon.version = '1.0.1'
 _addon.commands = {'trustdeck', 'tdk'}
 
 local profiles = require('profiles')

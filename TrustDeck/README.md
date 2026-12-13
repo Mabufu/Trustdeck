@@ -1,6 +1,8 @@
-# TrustDeck 1.0.0 for Windower 4
+# TrustDeck 1.0.1 for Windower 4
 
 TrustDeck saves ordered groups of Final Fantasy XI trusts as named profiles for each character. Click **Summon** once to call the missing trusts in order. The add-on uses Windower's built-in Lua APIs and its standard resources library.
+
+[See what changed in 1.0.1](https://github.com/Mabufu/Trustdeck/blob/v1.0.1/CHANGELOG.md)
 
 ## Install
 
