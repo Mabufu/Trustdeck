@@ -16,6 +16,19 @@ A Windower 4 add-on for Final Fantasy XI. Save the trusts in your current party,
 
 From chat, use `//tdk summon` for the selected profile or `//tdk unsummon` to start dismissing all active trusts immediately. Both work with the panel hidden. Use `//tdk stop` to cancel the remaining steps.
 
+## Chat and macros
+
+The [1.0.2-dev ZIP](https://github.com/Mabufu/Trustdeck/raw/refs/heads/main/TrustDeck.zip) includes a fallback for Windower command shortcuts. After updating, type `//lua reload TrustDeck` and check the loaded version with `//lua c TrustDeck debug`.
+
+| Action | In-game chat | FFXI macro line |
+| --- | --- | --- |
+| Summon the selected profile | `//tdk summon` | `/console tdk summon` |
+| Summon a named profile | `//tdk summon "Boss fights"` | `/console tdk summon "Boss fights"` |
+| Dismiss all trusts | `//tdk unsummon` | `/console tdk unsummon` |
+| Stop the queue | `//tdk stop` | `/console tdk stop` |
+
+If the shortcut fails, send the command directly with `//lua c TrustDeck summon` in chat or `/console lua c TrustDeck summon` in a macro. Both direct forms also work with 1.0.1.
+
 ## Rename a profile
 
 Click the profile name above the trust list. Type a new name or use the on-screen keys, then choose **Done** and **Save profile**. You can also rename the selected profile directly from the main panel with `//tdk rename Boss fights`.

@@ -1,5 +1,10 @@
 # TrustDeck changelog
 
+## Unreleased
+
+- Made `tdk` the primary command and added fallback handling for `tdk` and `trustdeck` when Windower passes through an unhandled console command or the original chat or macro line.
+- Added tests for quoted profile names, direct add-on commands and duplicate command events.
+
 ## [1.0.1](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.1) · 2026-12-13
 
 ### Dismiss active trusts
