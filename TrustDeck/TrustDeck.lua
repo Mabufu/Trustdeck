@@ -40,11 +40,8 @@ register('unload', function()
     panel.destroy()
 end)
 register('zone change', function()
-    if summon.running() then
-        ui.report('Zone changed. Summoning stopped.')
-    end
+    ui.zone_change()
     summon.reset()
-    ui.blur()
     next_draw = 0
 end)
 

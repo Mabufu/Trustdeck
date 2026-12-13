@@ -45,13 +45,14 @@ Typing in the profile name field replaces the suggested name. Use 1–18 letters
 
 Select the saved profile on the left, then click **Delete** beside its name. Check the profile name and saved lineup before choosing **Delete profile** or **Cancel**. Deletion leaves your party unchanged. You can also open this confirmation with `//tdk delete Boss fights`. Finish or stop summoning before deleting a profile.
 
-## Summon or switch
+## Summon, switch or dismiss trusts
 
-Select a profile while standing still, idle and outside combat in an area where trusts are allowed. If you have other party members, you must be the party leader.
+Stand still, idle and outside combat in an area where trusts are allowed. If you have other party members, you must be the party leader. Select a profile to summon or switch sets.
 
 - **Summon** keeps everyone currently present. It casts only missing trusts, in saved order.
 - **Switch set** lists the extra trusts it would dismiss. Confirm to dismiss those trusts and summon the missing ones. Matching trusts stay in their existing slots. To reproduce the exact saved party order, start with no trusts summoned.
-- **Stop summoning** cancels pending steps. A command already sent can still finish. Closing the panel leaves a running queue active. Zoning or logging out cancels it.
+- **Dismiss all** shows the trusts currently in your party, even if you have no saved profiles. Choose **Dismiss all trusts** to dismiss them one at a time, or **Cancel** to keep them. Players and saved profiles are unaffected. No replacements are summoned. If the trust list changes unexpectedly or a trust cannot be verified, review the party and try again.
+- **Stop summoning** or **Stop dismissing** cancels pending steps. A command already sent can still finish. Closing the panel leaves a running queue active. Zoning or logging out cancels it.
 
 ### Adjust the summon delay
 

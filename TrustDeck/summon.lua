@@ -10,16 +10,16 @@ local last_cast, last_join
 local function guard(current)
     local info, player = ffxi.get_info(), ffxi.get_player()
     if not info.logged_in or not player then return 'Log in first.' end
-    if info.mog_house then return 'Leave the Mog House to summon.' end
+    if info.mog_house then return 'Leave the Mog House to manage trusts.' end
     if player.status ~= 0 or player.in_combat or (player.vitals and player.vitals.hp == 0) then
-        return 'Stand idle and out of combat to summon.'
+        return 'Stand idle and out of combat to manage trusts.'
     end
     local party = current.party
     if (party.party2_count or 0) + (party.party3_count or 0) > 0 then
-        return 'Cannot summon in an alliance.'
+        return 'Cannot manage trusts in an alliance.'
     end
     if current.count > 1 and party.party1_leader ~= player.id then
-        return 'Only the party leader can summon trusts.'
+        return 'Only the party leader can manage trusts.'
     end
     return current.error
 end
@@ -63,6 +63,7 @@ local function plan(current, ids, dismiss)
 end
 
 function summon.running() return queue ~= nil end
+function summon.dismissing_all() return queue and queue.release_all ~= nil end
 function summon.stop() queue = nil end
 function summon.reset()
     queue, last_cast, last_join = nil, nil, nil
@@ -84,6 +85,29 @@ function summon.start(ids, confirmed, report, delay)
     summon.tick(os.clock())
 end
 
+-- A dismissal has no target profile. Keep only the reviewed party order and
+-- never turn an empty or invalid profile into permission to dismiss trusts.
+function summon.dismiss_all(confirmed, report)
+    if queue then return report('Finish the current action first.') end
+    local err = roster.validate(confirmed)
+    if err then return report(err) end
+    queue = {release_all={unpack(confirmed)}, next_at=0, report=report, zone=ffxi.get_info().zone}
+    summon.tick(os.clock())
+end
+
+local function next_dismissal(current, remaining)
+    if table.concat(current.ids, ',') ~= table.concat(remaining, ',') then
+        return nil, 'Party changed. Review Dismiss all again.'
+    end
+    for _,id in ipairs(remaining) do
+        if current.unverified[id] then
+            return nil, 'Cannot verify '..roster.by_id[id].name..' as an NPC. Dismissal stopped.'
+        end
+    end
+    if not remaining[1] then return nil, 'All trusts dismissed.' end
+    return {id=remaining[1], release=true}
+end
+
 local function finish(message)
     local report = queue.report
     queue = nil
@@ -93,7 +117,7 @@ end
 function summon.tick(now)
     local q = queue
     if not q then return end
-    if ffxi.get_info().zone ~= q.zone then return finish('Zone changed. Summoning stopped.') end
+    if ffxi.get_info().zone ~= q.zone then return finish('Zone changed. Queue stopped.') end
     local current = roster.snapshot()
     -- Allow a newly joined party member's model to load during confirmation.
     if q.pending and current.error and now < q.deadline then return end
@@ -107,7 +131,11 @@ function summon.tick(now)
             end
             return
         end
-        q.dismiss[action.id] = nil
+        if q.release_all then
+            table.remove(q.release_all, 1)
+        else
+            q.dismiss[action.id] = nil
+        end
         q.pending = nil
         if action.release then
             q.next_at = math.max(q.next_at, now + 0.9)
@@ -115,8 +143,14 @@ function summon.tick(now)
             last_join = now
         end
     end
-    if now < q.next_at then return end
-    local action, reason = plan(current, q.ids, q.dismiss)
+    if now < q.next_at and not q.release_all then return end
+    local action, reason
+    if q.release_all then
+        action, reason = next_dismissal(current, q.release_all)
+        if action and now < q.next_at then return end
+    else
+        action, reason = plan(current, q.ids, q.dismiss)
+    end
     if not action then return finish(reason or 'Set ready. All selected trusts are present.') end
     local entry = roster.by_id[action.id]
     if not action.release and last_cast then
