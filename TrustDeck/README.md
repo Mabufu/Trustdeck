@@ -1,8 +1,8 @@
-# TrustDeck 1.0.2-dev for Windower 4
+# TrustDeck 1.0.1 for Windower 4
 
 TrustDeck saves ordered groups of Final Fantasy XI trusts as named profiles for each character. Click **Summon** once to call the missing trusts in order. The add-on uses Windower's built-in Lua APIs and its standard resources library.
 
-[Changelog](https://github.com/Mabufu/Trustdeck/blob/main/CHANGELOG.md)
+[Changelog](https://github.com/Mabufu/Trustdeck/blob/v1.0.1/CHANGELOG.md)
 
 ## Install
 
@@ -77,7 +77,7 @@ TrustDeck checks learned spells, recasts, party space and the three-, four- or f
 
 Use one command per macro line. For example, `/console tdk summon` uses your selected profile and `/console tdk summon "Boss fights"` selects a named profile. Use `/console tdk stop` to cancel pending steps. In chat use `//tdk summon`. In the Windower console use `tdk summon` without slashes.
 
-If the shortcut does nothing, type `//lua c TrustDeck debug` in chat. A version and party report confirms that the add-on is loaded. Check for `1.0.2-dev` after installing this build. You can bypass the shortcut for any command with `//lua c TrustDeck` in chat or `/console lua c TrustDeck` in a macro, followed by the command. For example, use `/console lua c TrustDeck summon`.
+Type `//tdk debug` in chat to check that the shortcut prints the version and party details. If only `//lua c TrustDeck debug` responds, make sure you installed the updated 1.0.1 ZIP with the shortcut fix. You can bypass the shortcut for any command with `//lua c TrustDeck` in chat or `/console lua c TrustDeck` in a macro, followed by the command. For example, use `/console lua c TrustDeck summon`.
 
 ## Chat shortcuts
 

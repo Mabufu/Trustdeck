@@ -1,11 +1,12 @@
 # TrustDeck changelog
 
-## Unreleased
-
-- Made `tdk` the primary command and added fallback handling for `tdk` and `trustdeck` when Windower passes through an unhandled console command or the original chat or macro line.
-- Added tests for quoted profile names, direct add-on commands and duplicate command events.
-
 ## [1.0.1](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.1) · 2026-12-13
+
+### Chat and macro fix
+
+- Fixed an issue where Windower could ignore `tdk` and `trustdeck` shortcuts. Use `//tdk summon` in chat or `/console tdk summon` in an FFXI macro.
+- Profile names with spaces work in quotes, for example `/console tdk summon "Boss fights"`. TrustDeck also filters duplicate command events.
+- If you installed 1.0.1 before this fix, download the updated ZIP again. The version number stays the same.
 
 ### Dismiss active trusts
 

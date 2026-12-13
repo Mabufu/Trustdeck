@@ -1,6 +1,6 @@
 _addon.name = 'TrustDeck'
 _addon.author = 'Codex'
-_addon.version = '1.0.2-dev'
+_addon.version = '1.0.1'
 _addon.command = 'tdk'
 _addon.commands = {'trustdeck'}
 

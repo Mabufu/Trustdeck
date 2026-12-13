@@ -18,7 +18,7 @@ From chat, use `//tdk summon` for the selected profile or `//tdk unsummon` to st
 
 ## Chat and macros
 
-The [1.0.2-dev ZIP](https://github.com/Mabufu/Trustdeck/raw/refs/heads/main/TrustDeck.zip) includes a fallback for Windower command shortcuts. After updating, type `//lua reload TrustDeck` and check the loaded version with `//lua c TrustDeck debug`.
+The updated 1.0.1 ZIP includes the Windower shortcut fix. If you installed the earlier 1.0.1 build, download the ZIP again and follow the update steps above. Type `//tdk debug` in chat to check that the shortcut prints your version and party details.
 
 | Action | In-game chat | FFXI macro line |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ The [1.0.2-dev ZIP](https://github.com/Mabufu/Trustdeck/raw/refs/heads/main/Trus
 | Dismiss all trusts | `//tdk unsummon` | `/console tdk unsummon` |
 | Stop the queue | `//tdk stop` | `/console tdk stop` |
 
-If the shortcut fails, send the command directly with `//lua c TrustDeck summon` in chat or `/console lua c TrustDeck summon` in a macro. Both direct forms also work with 1.0.1.
+If the shortcut fails, send the command directly with `//lua c TrustDeck summon` in chat or `/console lua c TrustDeck summon` in a macro.
 
 ## Rename a profile
 
