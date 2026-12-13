@@ -132,6 +132,14 @@ function ui.start(index)
     summon.start(selected().ids, nil, report, book.delay)
 end
 
+function ui.unsummon()
+    if draft or modal or summon.running() then return report('Finish the current action first.') end
+    local ids, err = roster.capture()
+    if err then return report(err) end
+    -- The queue verifies the live list again before sending each dismissal.
+    summon.dismiss_all(ids, report)
+end
+
 local function review_dismissals(all)
     if summon.running() then return report('Finish the current action first.') end
     local live = roster.snapshot()

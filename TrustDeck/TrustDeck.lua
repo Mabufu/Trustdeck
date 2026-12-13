@@ -95,6 +95,11 @@ register('addon command', function(command, ...)
         if name ~= '' then index = profiles.index(book,name) end
         if not index or not book.sets[index] then return ui.report('Profile not found. Use //tdk list.') end
         ui.start(index)
+    elseif cmd == 'unsummon' or cmd == 'dismiss' then
+        if name ~= '' and name:lower() ~= 'all' then
+            return ui.report('Use //tdk unsummon to dismiss all active trusts. No profile name is needed.')
+        end
+        ui.unsummon()
     elseif cmd == 'stop' then
         summon.stop()
         ui.report('Queue stopped. An action already sent may still finish.')
@@ -104,6 +109,6 @@ register('addon command', function(command, ...)
             windower.add_to_chat(207, (i==book.selected and '* ' or '  ')..profile.name)
         end
     else
-        windower.add_to_chat(207,'[TrustDeck] //tdk show | hide | reset | plain | theme [name] | scale [percent] | new | save [name] | rename <new name> | delete [name] | list | summon [name] | delay [seconds] | stop | debug')
+        windower.add_to_chat(207,'[TrustDeck] //tdk show | hide | reset | plain | theme [name] | scale [percent] | new | save [name] | rename <new name> | delete [name] | list | summon [name] | unsummon | delay [seconds] | stop | debug')
     end
 end)

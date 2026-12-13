@@ -14,6 +14,8 @@ A Windower 4 add-on for Final Fantasy XI. Save the trusts in your current party,
 3. Choose **From party** to copy your trusts or **+ New** to build a lineup. Click **Save profile**.
 4. Click **Summon** to fill missing slots. **Switch set** asks before dismissing extra trusts. Use **Dismiss all** to review and dismiss your active trusts without summoning replacements.
 
+From chat, use `//tdk summon` for the selected profile or `//tdk unsummon` to start dismissing all active trusts immediately. Both work with the panel hidden. Use `//tdk stop` to cancel the remaining steps.
+
 ## Rename a profile
 
 Click the profile name above the trust list. Type a new name or use the on-screen keys, then choose **Done** and **Save profile**. You can also rename the selected profile directly from the main panel with `//tdk rename Boss fights`.

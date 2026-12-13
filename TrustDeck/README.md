@@ -58,6 +58,7 @@ Stand still, idle and outside combat in an area where trusts are allowed. If you
 - **Summon** keeps everyone currently present. It casts only missing trusts, in saved order.
 - **Switch set** lists the extra trusts it would dismiss. Confirm to dismiss those trusts and summon the missing ones. Matching trusts stay in their existing slots. To reproduce the exact saved party order, start with no trusts summoned.
 - **Dismiss all** shows the trusts currently in your party, even if you have no saved profiles. Choose **Dismiss all trusts** to dismiss them one at a time, or **Cancel** to keep them. Players and saved profiles are unaffected. No replacements are summoned. If the trust list changes unexpectedly or a trust cannot be verified, review the party and try again.
+- **From chat**, `//tdk unsummon` starts dismissing all active trusts immediately, without a confirmation screen. It works with the panel hidden and requires no saved profile. You can also use `//tdk dismiss`. Both commands accept an optional `all`.
 - **Stop summoning** or **Stop dismissing** cancels pending steps. A command already sent can still finish. Closing the panel leaves a running queue active. Zoning or logging out cancels it.
 
 ### Adjust the summon delay
@@ -94,6 +95,7 @@ TrustDeck checks learned spells, recasts, party space and the three-, four- or f
 | `//tdk delete Boss fights` | Review the named profile for deletion |
 | `//tdk summon` | Summon the selected profile |
 | `//tdk summon Boss fights` | Select and summon the named profile without dismissing anyone |
+| `//tdk unsummon` or `//tdk dismiss` | Immediately start dismissing all active trusts, one at a time |
 | `//tdk stop` | Stop pending summons and dismissals |
 | `//tdk delay` | Show the current minimum time between casts |
 | `//tdk delay 9` | Save a 9-second minimum for the current character |
