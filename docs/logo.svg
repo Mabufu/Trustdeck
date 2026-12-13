@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="144" height="144" role="img" aria-labelledby="title">
+  <title id="title">TrustDeck</title>
+  <rect width="36" height="36" rx="8" fill="#162235"/>
+  <g fill="#51DEBF">
+    <rect x="6.5" y="13" width="3" height="10"/>
+    <rect x="11.5" y="9" width="3" height="18"/>
+    <rect x="16.5" y="6" width="3" height="24" fill="#F5C776"/>
+    <rect x="21.5" y="9" width="3" height="18"/>
+    <rect x="26.5" y="13" width="3" height="10"/>
+  </g>
+</svg>

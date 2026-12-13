@@ -1,4 +1,4 @@
-# TrustDeck 1.1.0 for Windower 4
+# TrustDeck 1.0.0 for Windower 4
 
 TrustDeck saves ordered groups of Final Fantasy XI trusts as named profiles for each character. Click **Summon** once to call the missing trusts in order. The add-on uses Windower's built-in Lua APIs and its standard resources library.
 
@@ -58,8 +58,6 @@ Select a profile while standing still, idle and outside combat in an area where 
 The default minimum is **7 seconds between casts**. TrustDeck also waits at least **3 seconds after the previous trust joins**. It uses whichever time is later. For example, if a trust joins 6 seconds after casting, the next cast waits until at least 9 seconds after the first cast. The panel counts down to the next summon.
 
 Use **–** and **+** beside **Delay** on the main panel while the queue is idle, or type `//tdk delay 9`. Whole seconds from 6 through 30 are supported. The setting is saved per character and applies to all profiles. If FFXI reports “Unable to cast spells at this time,” let the queue stop, increase the delay to 9 seconds, then click **Summon** to call the missing trusts.
-
-Existing profiles load automatically. To downgrade to 1.0.3, run `//tdk scale reset` first. For versions before 1.0.3, also run `//tdk delay 7`.
 
 ### Party checks
 
