@@ -1,11 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="144" height="144" role="img" aria-labelledby="title">
-  <title id="title">TrustDeck</title>
-  <rect width="36" height="36" rx="8" fill="#162235"/>
-  <g fill="#51DEBF">
-    <rect x="6.5" y="13" width="3" height="10"/>
-    <rect x="11.5" y="9" width="3" height="18"/>
-    <rect x="16.5" y="6" width="3" height="24" fill="#F5C776"/>
-    <rect x="21.5" y="9" width="3" height="18"/>
-    <rect x="26.5" y="13" width="3" height="10"/>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     viewBox="0 0 52 52" width="416" height="416" shape-rendering="crispEdges"
+     role="img" aria-labelledby="title">
+  <title id="title">TrustDeck – three summoning cards with a sea-glass crystal</title>
+  <defs>
+    <g id="wing">
+      <!-- Star above the tilted card -->
+      <path fill="#070d32" d="M10 4h2v2h2v1h1v2h-1v1h-2v2h-2v-2H8V9H7V7h1V6h2z"/>
+      <path fill="#ffda59" d="M10 5h2v2h2v2h-2v2h-2V9H8V7h2z"/>
+      <path fill="#ffffbd" d="M10 7h2v2h-2z"/>
+      <!-- Back card, stepped gold edge and ice-blue diamond -->
+      <path fill="#070d32" d="M14 12h4v34h-4v1h-4v-1H9v-3H8v-3H7v-3H6v-3H5v-3H4v-3H3v-3H2v-3H1v-5h2v-1h3v-1h3v-1h3v-1h2z"/>
+      <path fill="#ffda59" d="M14 14h2v30h-2v1h-3v-2h-1v-3H9v-3H8v-3H7v-3H6v-3H5v-3H4v-3H3v-3h1v-1h3v-1h3v-1h2v-1h2z"/>
+      <path fill="#080e36" d="M14 17h2v25h-2v1h-2v-3h-1v-3h-1v-3H9v-3H8v-3H7v-3H6v-3H5v-2h3v-1h3v-1h3z"/>
+      <path fill="#1543b9" d="M14 18h2v23h-2v1h-1v-3h-1v-3h-1v-3h-1v-3H9v-3H8v-3H7v-3h2v-1h3v-1h2z"/>
+      <path fill="#69dcff" fill-rule="evenodd" d="M10 22h1v1h1v2h1v1h1v2h-1v1h-1v2h-1v1h-1v-1H9v-2H8v-1H7v-2h1v-1h1v-2h1z M10 25h1v1h1v2h-1v1h-1v-1H9v-2h1z"/>
+    </g>
+    <path id="corner" fill="#ffd457" d="M19 13h3v1h-2v1h-1v1h-1v2h-1v-4h2z M19 16h1v1h-1z"/>
+  </defs>
+  <use xlink:href="#wing"/>
+  <use xlink:href="#wing" transform="translate(52 0) scale(-1 1)"/>
+  <path fill="#070d32" d="M16 9h20v1h1v1h1v34h-1v1h-1v1H16v-1h-1v-1h-1V11h1v-1h1z"/>
+  <path fill="#ffe785" fill-rule="evenodd" d="M17 10h18v1h1v1h1v32h-1v1h-1v1H17v-1h-1v-1h-1V12h1v-1h1z M18 12h16v1h1v1h1v28h-1v1h-1v1H18v-1h-1v-1h-1V14h1v-1h1z"/>
+  <use xlink:href="#corner"/>
+  <use xlink:href="#corner" transform="translate(52 0) scale(-1 1)"/>
+  <use xlink:href="#corner" transform="translate(0 56) scale(1 -1)"/>
+  <use xlink:href="#corner" transform="translate(52 56) scale(-1 -1)"/>
+  <!-- Facets of the central crystal -->
+  <path fill="#0ce6db" d="M25 13h2v2h1v2h1v2h1v1h1v2h1v1h1v2h1v3h-1v4h-1v3h-1v2h-1v1h-1v2h-1v1h-1v2h-2v-2h-1v-1h-1v-2h-1v-1h-1v-2h-1v-3h-1v-4h-1v-3h1v-2h1v-1h1v-2h1v-1h1v-2h1v-2h1z"/>
+  <path fill="#3df6ff" d="M25 13h1v29h-1v-2h-1v-2h-1v-2h-1v-2h-1v-3h-1v-4h-2v-2h1v-2h1v-1h1v-2h1v-1h1v-2h1v-2h1z"/>
+  <path fill="#fff" d="M25 15h1v6h-1v1h-1v1h-2v1h-1v1h-1v-2h1v-2h1v-1h1v-2h1v-1h1z"/>
+  <path fill="#00b6c6" d="M19 26h3v3h1v4h1v2h1v3h-2v-2h-1v-1h-1v-2h-1v-2h-1z"/>
+  <path fill="#047ca3" d="M23 36h2v2h1v4h-1v-2h-1v-2h-1z"/>
+  <path fill="#00959f" d="M26 17h1v2h1v2h1v1h1v1h1v1h3v1h-1v3h-1v3h-1v3h-1v2h-1v2h-1v2h-1v2h-1z"/>
+  <path fill="#83fac5" d="M26 21h1v1h1v1h1v1h2v2h-1v3h-1v3h-1v3h-1v3h-1z"/>
 </svg>

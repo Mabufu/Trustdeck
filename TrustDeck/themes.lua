@@ -8,7 +8,8 @@ end
 
 local roles = {'base','top','line','field','row','hover','button','selected',
     'primary','bright','ink','white','muted','dim','gold','red'}
-local pixels = {a='primary',b='bright',g='gold',w='white',s='line'}
+local pixels = {a='primary',b='bright',g='gold',w='white',s='line',
+    c=rgb('1749BC'),i=rgb('63DEFF'),t=rgb('06969F'),n=rgb('080E36')}
 local function add(id, name, description, hex, emblem)
     local palette, runs = {}, {}
     local n = 0
@@ -17,14 +18,17 @@ local function add(id, name, description, hex, emblem)
         palette[roles[n]] = rgb(code)
     end
     assert(n == #roles, 'Incomplete palette for '..name)
-    for y,row in ipairs(emblem or {}) do
+    local width = #emblem[1]
+    for y,row in ipairs(emblem) do
+        assert(#row == width, 'Uneven emblem for '..name)
         local x = 1
         while x<=#row do
             local c = row:sub(x,x)
             local right = x+1
             while row:sub(right,right)==c do right=right+1 end
             if pixels[c] then
-                runs[#runs+1] = {x=(x-1)*2,y=(y-1)*2,w=(right-x)*2,color=pixels[c]}
+                -- Store offsets from the header icon's center in UI pixels.
+                runs[#runs+1] = {x=(x-1)*2-width,y=(y-1)*2-#emblem,w=(right-x)*2,color=pixels[c]}
             end
             x = right
         end
@@ -40,7 +44,24 @@ add('original', 'Original', 'Midnight & sea glass', [[
     1A283B 2F4359 25364C 18464E
     51DEBF 86F2D3 08272C EEF4FB
     A1B6CD 7B93AB F5C776 FF9691
-]])
+]], {
+    '...g...........g...',
+    '..gwg.........gwg..',
+    '...g..ggggggg..g...',
+    '.....gnnnnnnng.....',
+    '...ggggnnwnngggg...',
+    '.ggccgnnwbanngccgg.',
+    'gccccgnwbaatngccccg',
+    'gccicgnwbaatngciccg',
+    '.gicigibwaattgicig.',
+    '.gcicgnibaatngcicg.',
+    '..gccgnibattngccg..',
+    '..gccgnnbatnngccg..',
+    '...gcgnnbatnngcg...',
+    '...gcggnnannggcg...',
+    '....ggnnnnnnngg....',
+    '....g.ggggggg.g....',
+})
 
 add('crystalblue', 'Crystal Blue', 'Cobalt & ice', [[
     091449 162E85 627ED3 060E36

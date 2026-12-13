@@ -1,8 +1,11 @@
-# <img src="docs/logo.svg" width="42" height="42" align="middle" alt=""> TrustDeck
+<h1 align="center">
+  <img src="docs/logo.svg" width="104" height="104" alt=""><br>
+  TrustDeck
+</h1>
 
 A Windower 4 add-on for Final Fantasy XI. Save the trusts in your current party, build ordered profiles from learned spells, and summon missing members with a click.
 
-**[Download TrustDeck 1.0.0](https://github.com/Mabufu/Trustdeck/raw/refs/tags/v1.0.0/TrustDeck.zip)** · [Release notes](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.0) · [User guide](TrustDeck/README.md) · [Preview all eight themes](docs/gallery.png)
+**[Download TrustDeck](https://github.com/Mabufu/Trustdeck/raw/refs/heads/main/TrustDeck.zip)** · [Release notes](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.0) · [User guide](TrustDeck/README.md) · [Preview all eight themes](docs/gallery.png)
 
 ## Quick start
 
@@ -13,7 +16,7 @@ A Windower 4 add-on for Final Fantasy XI. Save the trusts in your current party,
 
 ## Themes
 
-Open **Themes** beside **Profiles** to preview a palette, then click **Apply theme**. Each character can have a different theme. Try `//tdk theme windurst` or use `//tdk theme reset` to restore Original.
+Open **Themes** beside **Profiles** to preview a palette, then click **Apply theme**. Each character can have a different theme. Try `//tdk theme windurst` or use `//tdk theme reset` to restore Original and its crystal card emblem.
 
 ![Simulated TrustDeck theme picker with Crystal Blue selected](docs/themes.png)
 

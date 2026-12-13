@@ -174,20 +174,16 @@ function panel.begin(book, title, close, theme)
     panel.rect(0,0,554,426,'base')
     panel.rect(0,0,554,48,'top')
     panel.rect(0,0,554,2,'primary')
-    if #theme.runs==0 then
-        for i,height in ipairs({10,18,24,18,10}) do
-            panel.rect(10+i*5,25-height/2,3,height,i==3 and 'gold' or 'primary')
-        end
-    else
+    if theme.id ~= 'original' then
         panel.rect(0,47,554,1,'line')
         panel.rect(0,424,554,2,'line')
         for _,x in ipairs({0,530}) do
             panel.rect(x,0,24,2,'gold')
             panel.rect(x,424,24,2,'gold')
         end
-        for _,run in ipairs(theme.runs) do
-            panel.rect(17+run.x,13+run.y,run.w,2,run.color)
-        end
+    end
+    for _,run in ipairs(theme.runs) do
+        panel.rect(28+run.x,24+run.y,run.w,2,run.color)
     end
     panel.label('TrustDeck',52,1,129,46,'white',15,true)
     panel.label(title,328,2,159,44,'muted',10,false,'right')
