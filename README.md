@@ -12,7 +12,7 @@ A Windower 4 add-on for Final Fantasy XI. Save the trusts in your current party,
 1. Extract **TrustDeck.zip** into Windower’s `addons` directory. The entry point should be `addons/TrustDeck/TrustDeck.lua`. When updating, unload the add-on first and keep the existing `TrustDeck/data` folder.
 2. In FFXI, type `//lua load TrustDeck`. Use `//tdk` to toggle the panel.
 3. Choose **From party** to copy your trusts or **+ New** to build a lineup. Click **Save profile**.
-4. Click **Summon** to fill missing slots. **Switch set** asks before dismissing extra trusts. Use **Dismiss all** to review and dismiss your active trusts without summoning replacements.
+4. Click **Summon** to fill missing slots. **Switch set** asks before dismissing extra trusts. **Dismiss all** starts dismissing all active trusts immediately, without a confirmation screen.
 
 From chat, use `//tdk summon` for the selected profile or `//tdk unsummon` to start dismissing all active trusts immediately. Both work with the panel hidden. Use `//tdk stop` to cancel the remaining steps.
 

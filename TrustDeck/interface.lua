@@ -140,17 +140,16 @@ function ui.unsummon()
     summon.dismiss_all(ids, report)
 end
 
-local function review_dismissals(all)
+local function switch_set()
     if summon.running() then return report('Finish the current action first.') end
     local live = roster.snapshot()
     if live.error then return report(live.error) end
-    local extras = all and live.ids or roster.extras(live, selected().ids)
+    local extras = roster.extras(live, selected().ids)
     for _,id in ipairs(extras) do
         if live.unverified[id] then return report('Cannot verify '..roster.by_id[id].name..' as an NPC. Try //tdk debug.') end
     end
-    if all and #extras == 0 then return report('No summoned trusts found in your party.') end
     if #extras == 0 then return ui.start(book.selected) end
-    modal = {extras=extras, dismiss_all=all}
+    modal = {extras=extras}
     status = 'Only the listed trusts will be dismissed. Players stay in your party.'
 end
 
@@ -169,11 +168,9 @@ function ui.delete(name)
 end
 
 local function confirm()
-    local extras, index, all = modal.extras, modal.delete, modal.dismiss_all
+    local extras, index = modal.extras, modal.delete
     modal = nil
-    if all then
-        summon.dismiss_all(extras, report)
-    elseif extras then
+    if extras then
         summon.start(selected().ids, extras, report, book.delay)
     else
         local name = book.sets[index].name
@@ -439,7 +436,7 @@ local function library()
     elseif selected() or #current.ids > 0 then
         if not selected() then label('From party copies this lineup.',248,337,198,37,'muted') end
         button('Dismiss all',selected() and 371 or 454,337,84,37,
-            #current.ids > 0 and function() review_dismissals(true) end,'danger')
+            #current.ids > 0 and ui.unsummon,'danger')
     end
     if not selected() then
         label('No profiles yet',16,147,210,32,'white',12,true,'center')
@@ -463,20 +460,17 @@ local function library()
     for i=1,5 do slot(i,profile.ids[i],false) end
     if not busy then
         button('Edit',248,337,38,37,function() ui.edit('edit') end)
-        button('Switch set',290,337,77,37,function() review_dismissals(false) end)
+        button('Switch set',290,337,77,37,switch_set)
         button('Summon',459,337,79,37,function() ui.start(book.selected) end,'primary')
     end
 end
 
 local function confirmation()
     local extras = modal.extras
-    local title = modal.dismiss_all and 'Dismiss all trusts?' or extras and 'Dismiss these trusts?'
-        or 'Delete '..book.sets[modal.delete].name..'?'
+    local title = extras and 'Dismiss these trusts?' or 'Delete '..book.sets[modal.delete].name..'?'
     label(title,30,70,494,44,'white',15,true)
     if extras then
-        local detail = modal.dismiss_all and 'Your saved profiles stay unchanged. No trusts will be summoned.'
-            or 'Then summon missing trusts from '..selected().name..'.'
-        label(detail,30,118,494,30,'muted')
+        label('Then summon missing trusts from '..selected().name..'.',30,118,494,30,'muted')
         for i,id in ipairs(extras) do
             label('-   '..roster.by_id[id].name,30,152+(i-1)*31,494,28,'gold',10,false,'left','dismiss_'..i)
         end
@@ -491,14 +485,8 @@ local function confirmation()
         end
     end
     local function cancel() modal = nil; status = 'Canceled.' end
-    if modal.dismiss_all then
-        -- Keep confirmation away from the opening button in case of a double click.
-        button('Dismiss all trusts',30,337,284,37,confirm,'danger')
-        button('Cancel',324,337,200,37,cancel)
-    else
-        button('Cancel',30,337,200,37,cancel)
-        button(extras and 'Dismiss and summon' or 'Delete profile',240,337,284,37,confirm,'danger')
-    end
+    button('Cancel',30,337,200,37,cancel)
+    button(extras and 'Dismiss and summon' or 'Delete profile',240,337,284,37,confirm,'danger')
 end
 
 function ui.draw()

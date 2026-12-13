@@ -85,7 +85,7 @@ function summon.start(ids, confirmed, report, delay)
     summon.tick(os.clock())
 end
 
--- A dismissal has no target profile. Keep only the reviewed party order and
+-- A dismissal has no target profile. Keep only the initial party order and
 -- never turn an empty or invalid profile into permission to dismiss trusts.
 function summon.dismiss_all(confirmed, report)
     if queue then return report('Finish the current action first.') end
@@ -97,7 +97,7 @@ end
 
 local function next_dismissal(current, remaining)
     if table.concat(current.ids, ',') ~= table.concat(remaining, ',') then
-        return nil, 'Party changed. Review Dismiss all again.'
+        return nil, 'Party changed. Dismissal stopped.'
     end
     for _,id in ipairs(remaining) do
         if current.unverified[id] then
