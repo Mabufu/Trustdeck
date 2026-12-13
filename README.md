@@ -36,4 +36,4 @@ luajit tests/run.lua "$test_dir"
 
 To test with the full Windower spell list, pass the path to a trusted Windower `res/spells.lua` as the second argument. Tests simulate Windower events, party data, UI rendering, profile storage and summon timing. Live game behavior requires an FFXI client.
 
-TrustDeck is an unofficial third-party add-on. Automation may violate Square Enix’s terms and carry account risk.
+TrustDeck is an unofficial third-party add-on For Windower 4. Automation may violate Square Enix’s terms and carry account risk.
