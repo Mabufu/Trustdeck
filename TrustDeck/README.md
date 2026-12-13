@@ -39,7 +39,13 @@ Use **−** and **+** beside **Scale** at the bottom right of the main panel. Ea
 - **+ New** starts empty. Click names in the left list to add up to five learned trusts. Use the page arrows or mouse wheel to browse. Click the search field and type part of a name to filter. Punctuation and spaces are optional. For example, `korumoru` finds Koru-Moru.
 - **Edit** opens the selected profile. **Use party** replaces the draft lineup with your current trusts. **Up** and **Dn** reorder the lineup. The **X** beside a trust removes it from the draft. **Cancel** discards changes. **Delete profile** asks for confirmation.
 
-Typing in the profile name field replaces the suggested name. Use 1–18 letters, digits, spaces, hyphens or underscores. Enter finishes typing, Esc restores the field, and **Save profile** writes your changes. Close game chat before typing. Text fields use US keyboard positions. You can also keep the generated name and use only the mouse.
+## Rename a profile
+
+1. Click the profile name above the lineup on the main panel or in **Edit**. For a new profile, click its suggested name.
+2. Close game chat before typing, or click the on-screen keys. The first letter or digit replaces the existing name. **Back** removes the last character, **Caps** switches letter case on the on-screen keyboard, and **Clear** starts over. Use 1–18 letters, digits, spaces, hyphens or underscores. Physical keys use US keyboard positions.
+3. Press Enter or click **Done**, then click **Save profile**. Esc or **Cancel** in the name editor keeps the previous name.
+
+If another add-on captures your keystrokes, use the clickable keys or type `//tdk rename Boss fights` in chat. From the main panel, the command saves the selected profile's new name immediately. While editing, it updates the draft until you click **Save profile**.
 
 ## Delete a profile
 
@@ -83,6 +89,7 @@ TrustDeck checks learned spells, recasts, party space and the three-, four- or f
 | `//tdk save` | Open a draft copied from your party |
 | `//tdk save Boss fights` | Save the current trusts to a new profile named Boss fights |
 | `//tdk list` | List profiles and mark the selected one |
+| `//tdk rename Boss fights` | Rename the selected profile or set the current draft's name |
 | `//tdk delete` | Review the selected profile for deletion |
 | `//tdk delete Boss fights` | Review the named profile for deletion |
 | `//tdk summon` | Summon the selected profile |

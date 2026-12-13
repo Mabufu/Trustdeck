@@ -46,6 +46,7 @@ local function make_api()
         local obj = objects[id]
         assert(not id:match('^TDK_slot_') and not id:match('^TDK_pick_'),
             'Trust name position must not depend on a synchronous extent read')
+        if MEASURE_TEXT then return MEASURE_TEXT(obj.text[1],obj.font_size[1],obj.bold[1]) end
         return math.floor(#obj.text[1]*obj.font_size[1]*0.65), math.ceil(obj.font_size[1]*1.65)
     end
     return api
@@ -588,6 +589,96 @@ player.name,player.id='Example',121
 events.login()
 assert(shown('Scale 100%') and shown('Experience'))
 print('Deletion by name and button, last profile, screen fitting, drag and plain display passed')
+events.logout()
+player.name,player.id='Names',556
+party_of(910,980)
+events.login()
+cmd('save','First')
+cmd('save','Second')
+frame()
+click(285,72) -- the profile heading is also a rename shortcut
+assert(shown('Second|') and shown('Done'))
+capture('keyboard')
+info.chat_open=true
+assert(not events.keyboard(30,true,0,false))
+assert(shown('Second|'))
+windower.chat.is_open=function() return false end
+assert(not events.keyboard(31,true,0,true))
+assert(events.keyboard(42,true,0,0)==nil)
+assert(events.keyboard(19,1,0,0))
+assert(events.keyboard(19,0,0,0))
+events.keyboard(42,false,0,false)
+type_keys(30,23,32,57,3,28) -- Raid 2
+assert(shown('Raid 2') and shown('Save profile'))
+windower.chat.is_open=nil
+info.chat_open=false
+click(441,355)
+events.logout()
+events.login()
+assert(shown('Raid 2') and profiles.load(player).sets[2].name=='Raid 2')
+cmd('rename','FIRST')
+message('taken')
+cmd('rename','Invalid!')
+message('1-18')
+cmd('rename','Solo','Set')
+assert(profiles.load(player).sets[2].name=='Solo Set')
+cmd('scale','125')
+scaled_click(265,355,125)
+scaled_click(290,79,125)
+type_keys(44,1)
+assert(shown('Solo Set') and shown('Save profile'))
+scaled_click(290,79,125)
+scaled_click(470,306,125) -- Clear
+scaled_click(402,358,125) -- reject an empty name
+assert(shown('Done'))
+scaled_click(48,302,125) -- Caps
+scaled_click(245,186,125) -- T
+scaled_click(48,302,125)
+scaled_click(35,221,125) -- a
+scaled_click(303,270,125) -- n
+scaled_click(410,225,125) -- k
+scaled_click(230,310,125) -- space
+scaled_click(45,144,125) -- 1
+scaled_click(485,267,125) -- Back
+scaled_click(95,146,125) -- 2
+assert(shown('Tank 2|'))
+scaled_click(410,356,125)
+assert(profiles.load(player).sets[2].name=='Solo Set')
+scaled_click(410,356,125)
+local renamed = profiles.load(player)
+assert(renamed.selected==2 and renamed.sets[1].name=='First' and renamed.sets[2].name=='Tank 2')
+assert(table.concat(renamed.sets[2].ids,',')=='910,980')
+print('Profile naming by keyboard, mouse and command, chat focus and persistence passed')
+
+-- Simulate a width that settles after Windower first paints the caption.
+local extents = windower.text.get_extents
+local stale
+windower.text.get_extents = function(id)
+    local item = windower.text.objects[id]
+    if stale and item.text[1]=='Summon' then return 31,10 end
+    return extents(id)
+end
+for _,percent in ipairs({70,100,125,200}) do
+    stale=true
+    cmd('scale',tostring(percent))
+    stale=false
+    frame()
+    local function px(n) return math.floor(n*percent/100+0.5) end
+    local centered=false
+    for id,item in pairs(windower.text.objects) do
+        if item.visibility[1] and item.text[1]=='Summon' then
+            local w,h=extents(id)
+            local left,top=item.location[1]-48, item.location[2]-80
+            assert(math.abs(2*left+w-px(459)-px(538))<=1,'Summon off center horizontally')
+            assert(math.abs(2*top+h-px(337)-px(374))<=1,'Summon off center vertically')
+            centered=true
+        end
+    end
+    assert(centered,'Missing Summon caption')
+    capture('center_'..percent)
+end
+windower.text.get_extents=extents
+print('Summon centered after delayed measurement at 70%, 100%, 125% and 200%')
 -- Isolate dismissal tests on a character with no saved sets.
 events.logout()
 player.name,player.id='Dismiss',555

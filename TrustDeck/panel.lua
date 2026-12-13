@@ -105,10 +105,16 @@ local function draw_label(key, item)
         text.set_text(name,item.str)
         text.set_visibility(name,true)
     else
-        if old.size ~= item.size or old.bold ~= item.bold or old.str ~= item.str or old.w ~= item.w then
+        local changed = old.size ~= item.size or old.bold ~= item.bold or old.str ~= item.str
+            or old.w ~= item.w or old.align ~= item.align
+        if changed then
             text.set_text(name,item.str)
+        end
+        -- Windower can report the previous caption's width until it renders.
+        -- Recheck centered captions on refresh instead of caching that width.
+        if changed or item.align == 'center' then
             local tw, th = text.get_extents(name)
-            if tw > item.w then
+            if tw > item.w and (item.align ~= 'center' or not changed) then
                 local len = math.max(1, math.floor(#item.str * item.w / tw) - 2)
                 repeat
                     text.set_text(name,item.str:sub(1,len)..'...')
@@ -116,7 +122,7 @@ local function draw_label(key, item)
                     len = len-1
                 until tw <= item.w or len < 1
             end
-            old.tw, old.th = tw, th
+            if changed or (tw > 0 and th > 0) then old.tw, old.th = tw, th end
         end
         local offset = item.align == 'center' and (item.w-old.tw)/2
             or item.align == 'right' and item.w-old.tw or 0
@@ -124,7 +130,7 @@ local function draw_label(key, item)
         if old.x ~= x or old.y ~= y then text.set_location(name,x,y) end
         if not old.visible then text.set_visibility(name,true) end
     end
-    old.size, old.bold, old.str, old.w = item.size, item.bold, item.str, item.w
+    old.size, old.bold, old.str, old.w, old.align = item.size, item.bold, item.str, item.w, item.align
     old.x, old.y, old.color, old.visible = x, y, color, true
 end
 
@@ -149,8 +155,11 @@ function panel.button(str, x, y, w, h, callback, style, align, row)
     panel.rect(x,y,w,h,bg)
     if style == 'selected' then panel.rect(x,y,3,h,'primary') end
     if style == 'focus' then panel.rect(x,y+h-2,w,2,'primary') end
-    local pad = align == 'left' and 10 or 3
-    panel.label(str,x+pad,y,w-2*pad,h,fg,10,style ~= 'row',align or 'center',row)
+    -- Use the exact scaled button edges for centering. Rounding inset edges
+    -- independently can leave unequal margins at fractional UI scales.
+    align = align or 'center'
+    local pad = align == 'center' and 0 or align == 'left' and 10 or 3
+    panel.label(str,x+pad,y,w-2*pad,h,fg,10,style ~= 'row',align,row)
 end
 
 function panel.theme_card(theme, x, y, selected, choose)

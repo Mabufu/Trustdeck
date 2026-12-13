@@ -82,6 +82,7 @@ register('addon command', function(command, ...)
     elseif cmd == 'scale' then ui.scale(name:lower())
     elseif cmd == 'theme' or cmd == 'themes' then ui.theme(name:lower())
     elseif cmd == 'delete' then ui.delete(name)
+    elseif cmd == 'rename' then ui.rename(name)
     elseif cmd == 'plain' then
         local enabled = panel.toggle_plain()
         ui.show(true)
@@ -103,6 +104,6 @@ register('addon command', function(command, ...)
             windower.add_to_chat(207, (i==book.selected and '* ' or '  ')..profile.name)
         end
     else
-        windower.add_to_chat(207,'[TrustDeck] //tdk show | hide | reset | plain | theme [name] | scale [percent] | new | save [name] | delete [name] | list | summon [name] | delay [seconds] | stop | debug')
+        windower.add_to_chat(207,'[TrustDeck] //tdk show | hide | reset | plain | theme [name] | scale [percent] | new | save [name] | rename <new name> | delete [name] | list | summon [name] | delay [seconds] | stop | debug')
     end
 end)

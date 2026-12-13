@@ -5,7 +5,7 @@ local summon = require('summon')
 local themes = require('themes')
 local button, label, rect = panel.button, panel.label, panel.rect
 local ui = {}
-local book, current, status, draft, modal, focus, replace, page, pages
+local book, current, status, draft, modal, searching, page, pages
 
 local function selected() return book.sets[book.selected] end
 local function selected_page() return math.ceil(book.selected/6) end
@@ -16,13 +16,16 @@ local function report(message, progress)
 end
 ui.report = report
 
-function ui.blur() focus, replace = nil, nil end
+function ui.blur() searching = false end
 
 function ui.zone_change()
     ui.blur()
     if modal and modal.extras then
         modal = nil
         report('Zone changed. Dismissal canceled.')
+    elseif modal and modal.name then
+        modal = nil
+        status = 'Name change canceled.'
     elseif summon.running() then
         report('Zone changed. Queue stopped.')
     end
@@ -177,6 +180,70 @@ local function next_name()
     return 'Set '..n
 end
 
+local function begin_name()
+    modal = {name=draft.name, replace=true}
+    status = 'Type or click keys to replace the name. Enter accepts. Esc cancels.'
+end
+
+local function cancel_name()
+    modal = nil
+    status = 'Name unchanged.'
+end
+
+local function name_key(char)
+    if char == 'Back' then
+        modal.name = modal.name:sub(1,-2)
+    elseif char == 'Clear' then
+        modal.name = ''
+    else
+        if modal.replace then modal.name = '' end
+        if #modal.name >= 18 then status = 'Names can have up to 18 characters.'; return end
+        modal.name = modal.name..char
+    end
+    modal.replace = false
+    status = 'Choose Done, then Save profile to keep your changes.'
+end
+
+function ui.rename(value)
+    if summon.running() or (modal and not modal.name) then return report('Finish the current action first.') end
+    local index = draft and draft.index or book.selected
+    local name = value:match('^%s*(.-)%s*$')
+    if not profiles.valid_name(name) then return report('Use 1-18 letters, digits, spaces, - or _.') end
+    local other = profiles.index(book,name)
+    if other and other ~= index then return report('That name is taken. Choose another name.') end
+    if draft then
+        ui.blur()
+        draft.name, modal = name, nil
+        status = 'Click Save profile to keep the new name.'
+        ui.dirty = true
+    else
+        if not selected() then return report('Choose a saved profile first.') end
+        local err = profiles.change(book,index,{name=name,ids=selected().ids})
+        report(err or 'Renamed profile to '..name..'.')
+    end
+end
+
+local function name_editor()
+    label('PROFILE NAME',16,54,300,24,'muted',9,true)
+    label(#modal.name..' / 18',420,54,118,24,'muted',9,true,'right')
+    rect(16,80,522,39,'field')
+    rect(16,117,522,2,'primary')
+    label(modal.name..'|',28,80,498,39,modal.replace and 'gold' or 'bright',13,true)
+    for row,letters in ipairs({'1234567890','qwertyuiop','asdfghjkl-','zxcvbnm_'}) do
+        for i=1,#letters do
+            local char = letters:sub(i,i)
+            if modal.caps then char = char:upper() end
+            button(char,18+(i-1)*52,130+(row-1)*40,48,35,function() name_key(char) end)
+        end
+    end
+    button('Back',434,250,100,35,function() name_key('Back') end)
+    button('Caps',18,290,100,35,function() modal.caps = not modal.caps end,modal.caps and 'selected' or nil)
+    button('Space',122,290,308,35,function() name_key(' ') end)
+    button('Clear',434,290,100,35,function() name_key('Clear') end,'danger')
+    button('Cancel',18,337,204,37,cancel_name)
+    button('Done',226,337,308,37,function() ui.rename(modal.name) end,'primary')
+end
+
 function ui.edit(source)
     if summon.running() or draft or modal then return report('Finish the current action first.') end
     local index, name, ids = #book.sets+1, next_name(), {}
@@ -184,13 +251,14 @@ function ui.edit(source)
         local captured, err = roster.capture()
         if err then return report(err) end
         ids = captured
-    elseif source == 'edit' then
+    elseif source == 'edit' or source == 'rename' then
         if not selected() then return report('Choose a profile first.') end
         index, name, ids = book.selected, selected().name, {unpack(selected().ids)}
     end
     draft = {index=index, name=name, ids=ids, search=''}
     page = 1
     status = 'Click the name to rename. Pick trusts on the left in summon order.'
+    if source == 'rename' then begin_name() end
     ui.show(true)
 end
 
@@ -243,18 +311,6 @@ local function picker()
     end
 end
 
-local function field(key, placeholder, x, w)
-    local active = focus == key
-    local value = draft[key]
-    local str = active and (value..'|') or (value == '' and placeholder or value)
-    button(str,x,60,w,32,function()
-        focus, replace = key, key == 'name'
-        status = key == 'name' and 'Type to replace the name. Enter finishes. Esc cancels typing.'
-            or 'Type to filter learned trusts. Press Enter or click a result.'
-        draft.before = draft[key]
-    end,active and 'focus' or 'field','left')
-end
-
 local function slot(i, id, editing)
     local y = 100+(i-1)*43
     local entry = roster.by_id[id]
@@ -285,9 +341,13 @@ local function slot(i, id, editing)
 end
 
 local function editor()
-    field('search','Search learned trusts',16,174)
+    local query = searching and draft.search..'|' or draft.search == '' and 'Search learned trusts' or draft.search
+    button(query,16,60,174,32,function()
+        searching, draft.before = true, draft.search
+        status = 'Type to filter learned trusts. Press Enter or click a result.'
+    end,searching and 'focus' or 'field','left')
     button('X',194,60,32,32,function() draft.search, page = '', 1 end)
-    field('name','Profile name',248,185)
+    button(draft.name,248,60,185,32,begin_name,'field','left')
     button('Use party',439,60,99,32,party_into_draft)
     picker()
     for i=1,5 do slot(i,draft.ids[i],true) end
@@ -389,7 +449,8 @@ local function library()
         return
     end
     local profile = selected()
-    label(profile.name,248,55,210,37,'white',13,true)
+    local rename = not busy and panel.hit(248,55,210,37,function() ui.edit('rename') end)
+    label(profile.name,248,55,210,37,rename and 'bright' or 'white',13,true)
     button('Delete',464,59,74,29,not busy and function() request_delete(book.selected) end,'danger')
     for i=1,5 do slot(i,profile.ids[i],false) end
     if not busy then
@@ -436,11 +497,13 @@ function ui.draw()
     ui.dirty = false
     if not ui.visible then return end
     local preview = modal and modal.preview
-    local title = preview and 'Themes' or modal and 'Confirm' or draft and 'Edit profile'
+    local title = preview and 'Themes' or modal and modal.name and 'Profile name'
+        or modal and 'Confirm' or draft and 'Edit profile'
         or (#current.ids..' / '..current.limit..' trusts in party')
     local theme = themes.by_id[preview or book.theme]
     panel.begin(book,title,function() ui.show(false) end,theme)
     if preview then theme_picker()
+    elseif modal and modal.name then name_editor()
     elseif modal then confirmation()
     else
         rect(236,60,1,314,'line')
@@ -467,30 +530,51 @@ for start, row in pairs({[2]='1234567890',[16]='qwertyuiop',[30]='asdfghjkl',[44
     for i=1,#row do keys[start+i-1] = row:sub(i,i) end
 end
 local shifts = {}
+local function chat_open()
+    local open
+    if windower.chat.is_open then open = windower.chat.is_open() end
+    if open == nil then open = windower.ffxi.get_info().chat_open end
+    return open == true or open == 1
+end
+
 function ui.keyboard(key, down, flags, blocked)
+    down = down == true or down == 1
     if key == 42 or key == 54 then shifts[key] = down; return end
     if not down then
         if held[key] then held[key] = nil; return true end
         return
     end
-    if blocked or not focus or not ui.visible then return end
-    if windower.ffxi.get_info().chat_open then ui.blur(); ui.draw(); return end
-    if key == 1 then
-        draft[focus] = draft.before
-        ui.blur()
-    elseif key == 28 or key == 156 or key == 15 then
-        ui.blur()
-    elseif key == 14 then
-        draft[focus] = draft[focus]:sub(1,-2)
-    elseif keys[key] then
-        local char = keys[key]
-        if shifts[42] or shifts[54] then char = char=='-' and '_' or char:upper() end
-        if replace then draft[focus] = '' end
-        if #draft[focus]<18 then draft[focus] = draft[focus]..char end
-    else return end
-    if not focus then status = 'Choose trusts on the left, then click Save profile.' end
-    if focus == 'search' then page = 1 end
-    replace, held[key] = false, true
+    local naming = modal and modal.name
+    if not ui.visible or not (naming or searching) then return end
+    if chat_open() or blocked == true or blocked == 1 then
+        status = naming and 'Close game chat to type, or use the on-screen keys.'
+            or 'Close game chat to type in the search box.'
+        ui.dirty = true
+        return
+    end
+    local char = keys[key]
+    if char and (shifts[42] or shifts[54]) then char = char=='-' and '_' or char:upper() end
+    local accept = key == 28 or key == 156 or key == 15
+    if naming then
+        if key == 1 then cancel_name()
+        elseif accept then ui.rename(modal.name)
+        elseif key == 14 then name_key('Back')
+        elseif char then name_key(char)
+        else return end
+    else
+        if key == 1 then draft.search = draft.before
+        elseif key == 14 then draft.search = draft.search:sub(1,-2)
+        elseif char then
+            if #draft.search < 18 then draft.search = draft.search..char end
+        elseif not accept then return end
+        if key == 1 or accept then
+            ui.blur()
+            status = 'Choose trusts on the left, then click Save profile.'
+        else
+            page = 1
+        end
+    end
+    held[key] = true
     ui.draw()
     return true
 end
