@@ -1,0 +1,107 @@
+# TrustDeck 1.1.0 for Windower 4
+
+TrustDeck saves ordered groups of Final Fantasy XI trusts as named profiles for each character. Click **Summon** once to call the missing trusts in order. The add-on uses Windower's built-in Lua APIs and its standard resources library.
+
+## Install
+
+**Updating an existing installation** — Run `//lua unload TrustDeck`, extract the new ZIP into the same `addons` folder, and replace the add-on files. Keep your existing `TrustDeck\data` folder. Run `//lua load TrustDeck`. You can check the version and detected party with `//tdk debug`.
+
+1. Extract the ZIP into your Windower 4 `addons` folder. Check that you have `Windower4\addons\TrustDeck\TrustDeck.lua` with the other Lua files and `solid.bmp` beside it. Avoid an extra nested TrustDeck folder.
+2. Launch FFXI using Windower 4, log in, and type `//lua load TrustDeck` in game chat. The panel opens automatically.
+3. Drag the title bar to move it. Click the top-right **X** to hide it. Type `//tdk show` to reopen it.
+
+For optional loading at startup, add the line `lua load TrustDeck` to Windower's `scripts\init.txt`. To unload it, type `//lua unload TrustDeck`.
+
+## Choose a theme
+
+Click **Themes** beside **Profiles**. Click a tile to preview the colors and header emblem. **Apply theme** saves the selection for the current character. **Cancel** or the top-right **X** discards the preview. Finish editing or summoning before opening the picker.
+
+| Theme | Palette | Chat shortcut |
+| --- | --- | --- |
+| Original | Midnight and sea glass | `//tdk theme reset` |
+| Crystal Blue | Cobalt and ice | `//tdk theme crystal blue` |
+| San d'Oria | Crimson and royal gold | `//tdk theme sandoria` |
+| Bastok | Gunmetal and copper | `//tdk theme bastok` |
+| Windurst | Canopy green and moonlight | `//tdk theme windurst` |
+| Jeuno | Orchid and pearl | `//tdk theme jeuno` |
+| Chocobo | Sunflower and light parchment | `//tdk theme chocobo` |
+| Shadow Lord | Obsidian and amethyst | `//tdk theme shadow lord` |
+
+Named shortcuts apply immediately. Plain mode uses the chosen palette for text and label backgrounds. Your choice lives in `TrustDeck/data/Character_ID.theme`, separate from your profiles. A new character or a missing theme file uses Original.
+
+## Resize the panel
+
+Use **−** and **+** beside **Scale** at the bottom right of the main panel. Each click changes the size by 10 percentage points, up to the available screen space. For an exact size, type `//tdk scale 125`. TrustDeck saves whole percentages from 70 to 200 per character and automatically fits the panel to the Windower UI area. Type `//tdk scale reset` to return to 100%.
+
+## Make a profile
+
+- **From party** copies summoned trusts in party order, skipping other players. Review the lineup, click the name in the upper right to rename it, then click **Save profile**.
+- **+ New** starts empty. Click names in the left list to add up to five learned trusts. Use the page arrows or mouse wheel to browse. Click the search field and type part of a name to filter. Punctuation and spaces are optional. For example, `korumoru` finds Koru-Moru.
+- **Edit** opens the selected profile. **Use party** replaces the draft lineup with your current trusts. **Up** and **Dn** reorder the lineup. The **X** beside a trust removes it from the draft. **Cancel** discards changes. **Delete profile** asks for confirmation.
+
+Typing in the profile name field replaces the suggested name. Use 1–18 letters, digits, spaces, hyphens or underscores. Enter finishes typing, Esc restores the field, and **Save profile** writes your changes. Close game chat before typing. Text fields use US keyboard positions. You can also keep the generated name and use only the mouse.
+
+## Delete a profile
+
+Select the saved profile on the left, then click **Delete** beside its name. Check the profile name and saved lineup before choosing **Delete profile** or **Cancel**. Deletion leaves your party unchanged. You can also open this confirmation with `//tdk delete Boss fights`. Finish or stop summoning before deleting a profile.
+
+## Summon or switch
+
+Select a profile while standing still, idle and outside combat in an area where trusts are allowed. If you have other party members, you must be the party leader.
+
+- **Summon** keeps everyone currently present. It casts only missing trusts, in saved order.
+- **Switch set** lists the extra trusts it would dismiss. Confirm to dismiss those trusts and summon the missing ones. Matching trusts stay in their existing slots. To reproduce the exact saved party order, start with no trusts summoned.
+- **Stop summoning** cancels pending steps. A command already sent can still finish. Closing the panel leaves a running queue active. Zoning or logging out cancels it.
+
+### Adjust the summon delay
+
+The default minimum is **7 seconds between casts**. TrustDeck also waits at least **3 seconds after the previous trust joins**. It uses whichever time is later. For example, if a trust joins 6 seconds after casting, the next cast waits until at least 9 seconds after the first cast. The panel counts down to the next summon.
+
+Use **–** and **+** beside **Delay** on the main panel while the queue is idle, or type `//tdk delay 9`. Whole seconds from 6 through 30 are supported. The setting is saved per character and applies to all profiles. If FFXI reports “Unable to cast spells at this time,” let the queue stop, increase the delay to 9 seconds, then click **Summon** to call the missing trusts.
+
+Existing profiles load automatically. To downgrade to 1.0.3, run `//tdk scale reset` first. For versions before 1.0.3, also run `//tdk delay 7`.
+
+### Party checks
+
+TrustDeck checks learned spells, recasts, party space and the three-, four- or five-trust limit before starting. It waits for a party update after each command. If a trust does not join or leave within 12 seconds, it stops. Check the FFXI log for restrictions, interruptions or unavailable trusts, then click **Summon** again. Dismissals already completed cannot be undone automatically. There is no background resummoning.
+
+## Chat shortcuts
+
+| In-game command | Effect |
+| --- | --- |
+| `//tdk` | Toggle the panel |
+| `//tdk show` or `//tdk hide` | Show or hide the panel |
+| `//tdk reset` | Move the panel to the top left |
+| `//tdk theme` | Open the theme picker |
+| `//tdk theme list` | List themes and mark your saved choice with an asterisk |
+| `//tdk theme Jeuno` | Apply and save Jeuno |
+| `//tdk theme reset` | Restore Original |
+| `//tdk scale` | Show the current display percentage |
+| `//tdk scale 125` | Set the preferred panel size to 125% |
+| `//tdk scale reset` | Restore the default 100% scale |
+| `//tdk plain` | Toggle a text-only display with the same clickable controls for this session |
+| `//tdk new` | Start a blank profile |
+| `//tdk save` | Open a draft copied from your party |
+| `//tdk save Boss fights` | Save the current trusts to a new profile named Boss fights |
+| `//tdk list` | List profiles and mark the selected one |
+| `//tdk delete` | Review the selected profile for deletion |
+| `//tdk delete Boss fights` | Review the named profile for deletion |
+| `//tdk summon` | Summon the selected profile |
+| `//tdk summon Boss fights` | Select and summon the named profile without dismissing anyone |
+| `//tdk stop` | Stop pending summons and dismissals |
+| `//tdk delay` | Show the current minimum time between casts |
+| `//tdk delay 9` | Save a 9-second minimum for the current character |
+| `//tdk debug` | Print the version, trust count and detection method for each occupied party slot locally |
+
+You can use `//trustdeck` in place of `//tdk`. Finish or cancel an open draft before starting a different profile.
+
+## Troubleshooting and backups
+
+- If the panel is missing, try `//tdk reset`. The panel uses 554 × 426 Windower UI pixels at 100%.
+- If names show in `//tdk debug` but are missing in the panel, try `//tdk plain`. This removes the panel graphics and gives each label its own background. Repeat the command to restore the standard panel.
+- If trusts are missing, use `//tdk debug` with them active. The output is local and omits player names and IDs. When reporting a problem, include the output and which trusts you expected. Update Windower's resources if the spell count is zero.
+- The panel shows your current lineup when you have no saved profiles. With saved profiles, **From party** previews the whole lineup. If a slot is marked **Unverified**, review it before saving. Unique names can match while the NPC data loads, but TrustDeck will never dismiss a trust based on its name alone. If two variants share a party name, the add-on waits for identifying information before saving.
+- Settings live under `TrustDeck\data\Character_ID.txt`. Back up the data folder before updating. The previous file is saved with a `.bak` suffix on changes. If the file cannot be read, unload TrustDeck, make a copy of both files, restore a good backup under the original `.txt` name and load it again. Check folder write permissions if saving fails.
+- For a first in-game check, save a single available trust, load the add-on again with `//lua reload TrustDeck`, then try **Summon** with a free slot. Confirm the trust joins and that another click skips it.
+
+Tested with simulated Windower events under Lua 5.1 and LuaJIT and with Windower's published spell data. Live FFXI rendering, input and casting have not been tested. Third-party tools and automation may violate Square Enix's rules and carry account risk.

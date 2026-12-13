@@ -1,0 +1,111 @@
+_addon.name = 'TrustDeck'
+_addon.author = 'Codex'
+_addon.version = '1.1.0'
+_addon.commands = {'trustdeck', 'tdk'}
+
+local profiles = require('profiles')
+local summon = require('summon')
+local panel = require('panel')
+local ui = require('interface')
+local register = windower.register_event
+local book, player_id
+local next_poll, next_draw = 0, 0
+
+local function logout()
+    summon.reset()
+    ui.show(false)
+    book, player_id = nil, nil
+end
+
+local function login()
+    local player = windower.ffxi.get_player()
+    if not player or not player.id or not player.name or not windower.ffxi.get_info().logged_in then
+        return false
+    end
+    if player_id == player.id then return true end
+    logout()
+    local err
+    book, err = profiles.load(player)
+    player_id = player.id
+    ui.init(book, err)
+    if err then ui.report(err) end
+    return true
+end
+
+register('load', login)
+register('login', login)
+register('logout', logout)
+register('unload', function()
+    logout()
+    panel.destroy()
+end)
+register('zone change', function()
+    if summon.running() then
+        ui.report('Zone changed. Summoning stopped.')
+    end
+    summon.reset()
+    ui.blur()
+    next_draw = 0
+end)
+
+register('prerender', function()
+    local now = os.clock()
+    if now < next_poll and not ui.dirty then return end
+    next_poll = now + (summon.running() and 0.2 or 0.5)
+    if not book then
+        if windower.ffxi.get_info().logged_in then login() end
+        return
+    end
+    if summon.running() then summon.tick(now) end
+    if ui.visible and (now >= next_draw or ui.dirty) then
+        ui.refresh()
+        next_draw = now + 1
+    else
+        ui.dirty = false
+    end
+end)
+
+register('mouse', function(event,x,y,delta,blocked)
+    return panel.mouse(event,x,y,delta,blocked,ui)
+end)
+register('keyboard', ui.keyboard)
+
+register('addon command', function(command, ...)
+    if not login() then return windower.add_to_chat(207,'[TrustDeck] Log in first.') end
+    local cmd = (command or ''):lower()
+    local name = table.concat({...}, ' ')
+    if cmd == '' or cmd == 'toggle' then ui.show(not ui.visible)
+    elseif cmd == 'show' or cmd == 'hide' then ui.show(cmd=='show')
+    elseif cmd == 'reset' then
+        book.x, book.y = 16, 16
+        ui.show(true)
+        ui.moved()
+    elseif cmd == 'new' then ui.edit('new')
+    elseif cmd == 'delay' then ui.delay(name)
+    elseif cmd == 'scale' then ui.scale(name:lower())
+    elseif cmd == 'theme' or cmd == 'themes' then ui.theme(name:lower())
+    elseif cmd == 'delete' then ui.delete(name)
+    elseif cmd == 'plain' then
+        local enabled = panel.toggle_plain()
+        ui.show(true)
+        ui.report(enabled and 'Plain display on. Use //tdk plain again to restore the panel.'
+            or 'Standard display restored.')
+    elseif cmd == 'debug' then require('roster').diagnose()
+    elseif cmd == 'save' then ui.capture(name)
+    elseif cmd == 'summon' then
+        local index = book.selected
+        if name ~= '' then index = profiles.index(book,name) end
+        if not index or not book.sets[index] then return ui.report('Profile not found. Use //tdk list.') end
+        ui.start(index)
+    elseif cmd == 'stop' then
+        summon.stop()
+        ui.report('Queue stopped. An action already sent may still finish.')
+    elseif cmd == 'list' then
+        if #book.sets == 0 then return ui.report('No saved profiles yet.') end
+        for i,profile in ipairs(book.sets) do
+            windower.add_to_chat(207, (i==book.selected and '* ' or '  ')..profile.name)
+        end
+    else
+        windower.add_to_chat(207,'[TrustDeck] //tdk show | hide | reset | plain | theme [name] | scale [percent] | new | save [name] | delete [name] | list | summon [name] | delay [seconds] | stop | debug')
+    end
+end)
