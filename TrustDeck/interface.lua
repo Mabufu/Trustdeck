@@ -18,8 +18,51 @@ ui.report = report
 
 function ui.blur() searching = false end
 
-function ui.zone_change()
+-- A true keyboard event result alone still lets movement reach FFXI with
+-- chat closed (Windower/Issues#788). Only block game input during text entry.
+local capturing, release_at = false, nil
+local held, shifts = {}, {}
+local function block_game_keys(enable)
+    if capturing == enable then return end
+    windower.send_command(enable and 'keyboard_blockinput 1' or 'keyboard_blockinput 0')
+    capturing = enable
+    if not enable then held, shifts, release_at = {}, {}, nil end
+    ui.dirty = true
+end
+
+local function other_input_open()
+    local console = windower.console
+    local visible = console and console.visible and console.visible()
+    if visible == true or visible == 1 then return true end
+    local open
+    if windower.chat.is_open then open = windower.chat.is_open() end
+    if open == nil then open = windower.ffxi.get_info().chat_open end
+    return open == true or open == 1
+end
+
+function ui.release_keyboard()
+    block_game_keys(false)
+    held, shifts, release_at = {}, {}, nil
     ui.blur()
+    if modal and modal.name then modal.paused = true end
+    ui.dirty = true
+end
+
+function ui.sync_keyboard()
+    local focused = ui.visible and (searching or (modal and modal.name and not modal.paused))
+    if focused then
+        release_at = nil
+        block_game_keys(not other_input_open())
+    elseif capturing then
+        -- Keep the Enter/Esc press out of the game through key-up. A missed
+        -- release must never leave the keyboard locked.
+        release_at = release_at or os.clock() + 0.25
+        if not next(held) or os.clock() >= release_at then block_game_keys(false) end
+    end
+end
+
+function ui.zone_change()
+    ui.release_keyboard()
     if modal and modal.extras then
         modal = nil
         report('Zone changed. Dismissal canceled.')
@@ -37,6 +80,7 @@ function ui.show(visible)
     if visible then
         ui.refresh()
     else
+        ui.release_keyboard()
         if modal then status = 'Canceled.' end
         modal = nil
         panel.hide()
@@ -47,7 +91,8 @@ function ui.init(data, err)
     book, draft, modal = data, nil, nil
     page = selected_page()
     status = err or (selected() and 'Select a profile and click Summon.' or 'Create a set or copy your current trusts.')
-    ui.show(true)
+    panel.clamp(book) -- Initialize the scale for //tdk scale before the first draw.
+    ui.show(false)
 end
 
 function ui.moved()
@@ -153,9 +198,22 @@ local function switch_set()
     status = 'Only the listed trusts will be dismissed. Players stay in your party.'
 end
 
-local function request_delete(index)
+local function remove_profile(index, from_command)
+    local name = book.sets[index].name
+    local err = profiles.change(book, index, nil)
+    if err then return report(err) end
+    local message = 'Deleted '..name..'.'
+    home(message)
+    if from_command then
+        report(message)
+        ui.draw()
+    end
+end
+
+local function request_delete(index, from_command)
     if summon.running() or modal then return report('Finish the current action first.') end
     if not index or not book.sets[index] then return report('Profile not found. Use //tdk list.') end
+    if from_command then return remove_profile(index, true) end
     modal = {delete=index}
     status = draft and 'Deleting also discards your draft.' or 'Only this saved profile will be removed.'
     ui.show(true)
@@ -163,8 +221,8 @@ end
 
 function ui.delete(name)
     if draft then return report('Finish editing before deleting from chat.') end
-    if name == '' then return request_delete(book.selected) end
-    request_delete(profiles.index(book,name))
+    local index = name == '' and book.selected or profiles.index(book,name)
+    request_delete(index, true)
 end
 
 local function confirm()
@@ -173,9 +231,7 @@ local function confirm()
     if extras then
         summon.start(selected().ids, extras, report, book.delay)
     else
-        local name = book.sets[index].name
-        local err = profiles.change(book, index, nil)
-        if err then report(err) else home('Deleted '..name..'.') end
+        remove_profile(index)
     end
 end
 
@@ -185,9 +241,15 @@ local function next_name()
     return 'Set '..n
 end
 
+local function focus_name()
+    modal.paused = false
+    status = modal.replace and 'Type or click keys to replace the name. Enter accepts. Esc cancels.'
+        or 'Continue typing. Enter accepts. Esc cancels.'
+end
+
 local function begin_name()
     modal = {name=draft.name, replace=true}
-    status = 'Type or click keys to replace the name. Enter accepts. Esc cancels.'
+    focus_name()
 end
 
 local function cancel_name()
@@ -219,6 +281,7 @@ function ui.rename(value)
     if draft then
         ui.blur()
         draft.name, modal = name, nil
+        ui.sync_keyboard()
         status = 'Click Save profile to keep the new name.'
         ui.dirty = true
     else
@@ -231,9 +294,10 @@ end
 local function name_editor()
     label('PROFILE NAME',16,54,300,24,'muted',9,true)
     label(#modal.name..' / 18',420,54,118,24,'muted',9,true,'right')
+    panel.hit(16,80,522,39,focus_name)
     rect(16,80,522,39,'field')
-    rect(16,117,522,2,'primary')
-    label(modal.name..'|',28,80,498,39,modal.replace and 'gold' or 'bright',13,true)
+    rect(16,117,522,2,capturing and 'primary' or 'dim')
+    label(modal.name..(capturing and '|' or ''),28,80,498,39,modal.replace and 'gold' or 'bright',13,true)
     for row,letters in ipairs({'1234567890','qwertyuiop','asdfghjkl-','zxcvbnm_'}) do
         for i=1,#letters do
             local char = letters:sub(i,i)
@@ -346,11 +410,12 @@ local function slot(i, id, editing)
 end
 
 local function editor()
-    local query = searching and draft.search..'|' or draft.search == '' and 'Search learned trusts' or draft.search
+    local typing = searching and capturing
+    local query = typing and draft.search..'|' or draft.search == '' and 'Search learned trusts' or draft.search
     button(query,16,60,174,32,function()
         searching, draft.before = true, draft.search
         status = 'Type to filter learned trusts. Press Enter or click a result.'
-    end,searching and 'focus' or 'field','left')
+    end,typing and 'focus' or 'field','left')
     button('X',194,60,32,32,function() draft.search, page = '', 1 end)
     button(draft.name,248,60,185,32,begin_name,'field','left')
     button('Use party',439,60,99,32,party_into_draft)
@@ -490,6 +555,7 @@ local function confirmation()
 end
 
 function ui.draw()
+    ui.sync_keyboard()
     ui.dirty = false
     if not ui.visible then return end
     local preview = modal and modal.preview
@@ -506,7 +572,11 @@ function ui.draw()
         if draft then editor() else library() end
     end
     local footer = status
-    if preview then
+    if modal and modal.paused then
+        footer = 'Click the name field to resume typing.'
+    elseif (searching or (modal and modal.name)) and not capturing then
+        footer = 'Close game chat or the Windower console to type here.'
+    elseif preview then
         footer = 'Previewing '..theme.name..'. Select a theme, then click Apply theme.'
     elseif #current.ids > 0 and status == 'No summoned trusts found in your party.' then
         footer = 'Party updated. '..#current.ids..' of '..current.limit..' trust slots occupied.'
@@ -521,33 +591,31 @@ function ui.refresh()
 end
 
 -- DirectInput scan codes. Only capture typing while a field has focus.
-local keys, held = {[12]='-', [57]=' '}, {}
-for start, row in pairs({[2]='1234567890',[16]='qwertyuiop',[30]='asdfghjkl',[44]='zxcvbnm'}) do
+local keys = {[12]='-', [57]=' ', [74]='-', [82]='0'}
+for start, row in pairs({[2]='1234567890',[16]='qwertyuiop',[30]='asdfghjkl',[44]='zxcvbnm',
+        [71]='789',[75]='456',[79]='123'}) do
     for i=1,#row do keys[start+i-1] = row:sub(i,i) end
 end
-local shifts = {}
-local function chat_open()
-    local open
-    if windower.chat.is_open then open = windower.chat.is_open() end
-    if open == nil then open = windower.ffxi.get_info().chat_open end
-    return open == true or open == 1
-end
 
-function ui.keyboard(key, down, flags, blocked)
-    down = down == true or down == 1
-    if key == 42 or key == 54 then shifts[key] = down; return end
+function ui.keyboard(key, down)
+    down = down == true or (type(down) == 'number' and down ~= 0)
+    if key == 42 or key == 54 then shifts[key] = down end
     if not down then
-        if held[key] then held[key] = nil; return true end
+        if held[key] then
+            held[key] = nil
+            if release_at then ui.sync_keyboard() end
+            return true
+        end
         return
     end
+    -- Windower can flag a key as blocked while we own the input block.
+    -- Focus and the chat/console checks determine who receives it.
+    ui.sync_keyboard()
+    if not capturing then return end
+    if release_at then return true end
+    held[key] = true
+    if key == 42 or key == 54 then return true end
     local naming = modal and modal.name
-    if not ui.visible or not (naming or searching) then return end
-    if chat_open() or blocked == true or blocked == 1 then
-        status = naming and 'Close game chat to type, or use the on-screen keys.'
-            or 'Close game chat to type in the search box.'
-        ui.dirty = true
-        return
-    end
     local char = keys[key]
     if char and (shifts[42] or shifts[54]) then char = char=='-' and '_' or char:upper() end
     local accept = key == 28 or key == 156 or key == 15
@@ -556,13 +624,13 @@ function ui.keyboard(key, down, flags, blocked)
         elseif accept then ui.rename(modal.name)
         elseif key == 14 then name_key('Back')
         elseif char then name_key(char)
-        else return end
+        else return true end
     else
         if key == 1 then draft.search = draft.before
         elseif key == 14 then draft.search = draft.search:sub(1,-2)
         elseif char then
             if #draft.search < 18 then draft.search = draft.search..char end
-        elseif not accept then return end
+        elseif not accept then return true end
         if key == 1 or accept then
             ui.blur()
             status = 'Choose trusts on the left, then click Save profile.'
@@ -570,7 +638,6 @@ function ui.keyboard(key, down, flags, blocked)
             page = 1
         end
     end
-    held[key] = true
     ui.draw()
     return true
 end

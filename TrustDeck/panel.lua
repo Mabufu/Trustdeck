@@ -271,8 +271,12 @@ function panel.mouse(event, x, y, delta, blocked, ui)
         end
         if old ~= index then ui.draw() end
     elseif event == 1 then
+        if not inside(0,0,panel.width,panel.height) then
+            ui.release_keyboard()
+            ui.draw()
+            return
+        end
         ui.blur()
-        if not inside(0,0,panel.width,panel.height) then ui.draw(); return end
         capture = true
         if index then
             hits[index].run()

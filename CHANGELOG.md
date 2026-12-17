@@ -1,5 +1,12 @@
 # TrustDeck changelog
 
+## Unreleased test builds
+
+- Added [Ashita v4](ashita/trustdeck/README.md) alongside [Windower 4](TrustDeck/README.md). Both use the same character profile format. Ashita uses `/tdk` and Windower uses `//tdk`.
+- Both panels start hidden. Use the loader’s toggle command to open or close the panel. Removed the separate `show` and `hide` commands.
+- Updated keyboard handling for profile names and trust search. Click outside the panel to return control to the game.
+- **The delete command now removes a profile immediately.** Omit the name to delete the selected profile. Both GUI delete buttons still ask for confirmation.
+
 ## [1.0.1](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.1) · 2026-12-13
 
 ### Chat and macro fix

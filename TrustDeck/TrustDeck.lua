@@ -1,6 +1,6 @@
 _addon.name = 'TrustDeck'
 _addon.author = 'Codex'
-_addon.version = '1.0.1'
+_addon.version = '1.0.1-toggle'
 _addon.command = 'tdk'
 _addon.commands = {'trustdeck'}
 
@@ -37,6 +37,7 @@ end
 register('load', login)
 register('login', login)
 register('logout', logout)
+register('lose focus', ui.release_keyboard)
 register('unload', function()
     logout()
     panel.destroy()
@@ -49,6 +50,7 @@ end)
 
 register('prerender', function()
     last_input = nil
+    ui.sync_keyboard()
     local now = os.clock()
     if now < next_poll and not ui.dirty then return end
     next_poll = now + (summon.running() and 0.2 or 0.5)
@@ -73,7 +75,6 @@ register('keyboard', ui.keyboard)
 local function handle_command(cmd, name)
     if not login() then return windower.add_to_chat(207,'[TrustDeck] Log in first.') end
     if cmd == '' or cmd == 'toggle' then ui.show(not ui.visible)
-    elseif cmd == 'show' or cmd == 'hide' then ui.show(cmd=='show')
     elseif cmd == 'reset' then
         book.x, book.y = 16, 16
         ui.show(true)
@@ -110,7 +111,7 @@ local function handle_command(cmd, name)
             windower.add_to_chat(207, (i==book.selected and '* ' or '  ')..profile.name)
         end
     else
-        windower.add_to_chat(207,'[TrustDeck] //tdk show | hide | reset | plain | theme [name] | scale [percent] | new | save [name] | rename <new name> | delete [name] | list | summon [name] | unsummon | delay [seconds] | stop | debug')
+        windower.add_to_chat(207,'[TrustDeck] //tdk toggles the panel. //tdk reset | plain | theme [name] | scale [percent] | new | save [name] | rename <new name> | delete [name] | list | summon [name] | unsummon | delay [seconds] | stop | debug')
     end
 end
 
@@ -123,11 +124,12 @@ end
 local function dispatch(source, line)
     local command, name = split(line)
     command = command:lower()
-    name = name:match('^"(.*)"$') or name
+    -- An explicitly empty quoted name must not mean "delete the selection".
+    if command ~= 'delete' or name ~= '""' then name = name:match('^"(.*)"$') or name end
     -- A single input can reach more than one event in the same frame.
     -- In particular, a second toggle would immediately hide the panel again.
-    if last_input and last_input.source ~= source and last_input.command == command
-        and last_input.name == name then return end
+    if last_input and last_input.command == command and last_input.name == name
+        and (last_input.source ~= source or command == 'delete') then return end
     last_input = {source=source, command=command, name=name}
     handle_command(command, name)
 end

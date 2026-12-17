@@ -1,4 +1,4 @@
-# TrustDeck 1.0.1 for Windower 4
+# TrustDeck 1.0.1-toggle for Windower 4
 
 TrustDeck saves ordered groups of Final Fantasy XI trusts as named profiles for each character. Click **Summon** once to call the missing trusts in order. The add-on uses Windower's built-in Lua APIs and its standard resources library.
 
@@ -9,8 +9,8 @@ TrustDeck saves ordered groups of Final Fantasy XI trusts as named profiles for 
 **Updating an existing installation** — Run `//lua unload TrustDeck`, extract the new ZIP into the same `addons` folder, and replace the add-on files. Keep your existing `TrustDeck\data` folder. Run `//lua load TrustDeck`. You can check the version and detected party with `//tdk debug`.
 
 1. Extract the ZIP into your Windower 4 `addons` folder. Check that you have `Windower4\addons\TrustDeck\TrustDeck.lua` with the other Lua files and `solid.bmp` beside it. Avoid an extra nested TrustDeck folder.
-2. Launch FFXI using Windower 4, log in, and type `//lua load TrustDeck` in game chat. The panel opens automatically.
-3. Drag the title bar to move it. Click the top-right **X** to hide it. Type `//tdk show` to reopen it.
+2. Launch FFXI using Windower 4, log in, and type `//lua load TrustDeck` in game chat. The panel starts hidden on login, load, and reload. Chat commands and macros work immediately.
+3. Type `//tdk` to open or close the panel. Drag the title bar to move it or click the top-right **X** to close it.
 
 For optional loading at startup, add the line `lua load TrustDeck` to Windower's `scripts\init.txt`. To unload it, type `//lua unload TrustDeck`.
 
@@ -44,14 +44,19 @@ Use **−** and **+** beside **Scale** at the bottom right of the main panel. Ea
 ## Rename a profile
 
 1. Click the profile name above the lineup on the main panel or in **Edit**. For a new profile, click its suggested name.
-2. Close game chat before typing, or click the on-screen keys. The first letter or digit replaces the existing name. **Back** removes the last character, **Caps** switches letter case on the on-screen keyboard, and **Clear** starts over. Use 1–18 letters, digits, spaces, hyphens or underscores. Physical keys use US keyboard positions.
+2. Close game chat and the Windower console. A cursor and highlighted underline show when the name field has keyboard focus. Type a new name or use the on-screen keys. Use 1–18 letters, digits, spaces, hyphens or underscores. Physical keys use US keyboard positions. **Back** removes the last character, **Caps** switches case on the on-screen keyboard, and **Clear** starts over.
 3. Press Enter or click **Done**, then click **Save profile**. Esc or **Cancel** in the name editor keeps the previous name.
 
-If another add-on captures your keystrokes, use the clickable keys or type `//tdk rename Boss fights` in chat. From the main panel, the command saves the selected profile's new name immediately. While editing, it updates the draft until you click **Save profile**.
+TrustDeck temporarily blocks game keyboard controls while typing in the name or trust search field. Click outside the panel to return control to the game. After clicking away or switching windows, click the field to resume typing. The on-screen keys still work with keyboard focus paused.
+
+You can also type `//tdk rename Boss fights` in chat. From the main panel, the command saves the selected profile's new name immediately. While editing, it updates the draft until you click **Save profile**.
 
 ## Delete a profile
 
-Select the saved profile on the left, then click **Delete** beside its name. Check the profile name and saved lineup before choosing **Delete profile** or **Cancel**. Deletion leaves your party unchanged. You can also open this confirmation with `//tdk delete Boss fights`. Finish or stop summoning before deleting a profile.
+- **Chat and macros delete immediately without confirmation.** Use `//tdk delete` for the selected profile or `//tdk delete "Boss fights"` for a named profile. Both work with the panel hidden. In a macro, use `/console tdk delete "Boss fights"`.
+- **The GUI asks for confirmation.** Click **Delete** beside a profile name or **Delete profile** in the editor. Review the lineup, then choose **Delete profile** or **Cancel**.
+
+Deleting a profile leaves your party unchanged. Finish editing or summoning before deleting from chat.
 
 ## Summon, switch or dismiss trusts
 
@@ -75,7 +80,7 @@ TrustDeck checks learned spells, recasts, party space and the three-, four- or f
 
 ## Windower macros
 
-Use one command per macro line. For example, `/console tdk summon` uses your selected profile and `/console tdk summon "Boss fights"` selects a named profile. Use `/console tdk stop` to cancel pending steps. In chat use `//tdk summon`. In the Windower console use `tdk summon` without slashes.
+Use one command per macro line. Use `/console tdk` to toggle the panel. For example, `/console tdk summon` uses your selected profile and `/console tdk summon "Boss fights"` selects a named profile. Use `/console tdk stop` to cancel pending steps. In chat use `//tdk summon`. In the Windower console use `tdk summon` without slashes.
 
 Type `//tdk debug` in chat to check that the shortcut prints the version and party details. If only `//lua c TrustDeck debug` responds, make sure you installed the updated 1.0.1 ZIP with the shortcut fix. You can bypass the shortcut for any command with `//lua c TrustDeck` in chat or `/console lua c TrustDeck` in a macro, followed by the command. For example, use `/console lua c TrustDeck summon`.
 
@@ -84,7 +89,6 @@ Type `//tdk debug` in chat to check that the shortcut prints the version and par
 | In-game command | Effect |
 | --- | --- |
 | `//tdk` | Toggle the panel |
-| `//tdk show` or `//tdk hide` | Show or hide the panel |
 | `//tdk reset` | Move the panel to the top left |
 | `//tdk theme` | Open the theme picker |
 | `//tdk theme list` | List themes and mark your saved choice with an asterisk |
@@ -99,8 +103,8 @@ Type `//tdk debug` in chat to check that the shortcut prints the version and par
 | `//tdk save Boss fights` | Save the current trusts to a new profile named Boss fights |
 | `//tdk list` | List profiles and mark the selected one |
 | `//tdk rename Boss fights` | Rename the selected profile or set the current draft's name |
-| `//tdk delete` | Review the selected profile for deletion |
-| `//tdk delete Boss fights` | Review the named profile for deletion |
+| `//tdk delete` | Immediately delete the selected profile |
+| `//tdk delete Boss fights` | Immediately delete the named profile |
 | `//tdk summon` | Summon the selected profile |
 | `//tdk summon Boss fights` | Select and summon the named profile without dismissing anyone |
 | `//tdk unsummon` or `//tdk dismiss` | Immediately start dismissing all active trusts, one at a time |
