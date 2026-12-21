@@ -74,7 +74,7 @@ end
 local function capacity()
     local limit = 3
     for _, item in pairs(ffxi.get_key_items() or {}) do
-        if item == 2886 then return 5 end -- Rhapsody in Azure
+        if item == 2887 then return 5 end -- Rhapsody in Crimson
         if item == 2884 then limit = 4 end -- Rhapsody in White
     end
     return limit
@@ -149,7 +149,9 @@ local function identify(member, slot, zone, trace)
         return nil, 'ambiguous', 'Cannot tell which '..family[1].party..' is active. Try //tdk debug.'
     end
     if verified then return nil, 'unrecognized NPC', 'Unrecognized party NPC. Try //tdk debug.' end
-    if not member.mob and member.zone == zone and not mob.name then
+    -- A named player beyond entity range has no mob. Only wait when the
+    -- slot has no name either, since it could still turn out to be a trust.
+    if not member.mob and member.zone == zone and not mob.name and (member.name or '') == '' then
         return nil, 'loading', 'Party data is loading. Try again shortly.'
     end
     return nil, 'no match'

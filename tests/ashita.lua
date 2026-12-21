@@ -7,7 +7,7 @@ package.path=path..'?.lua;'..package.path
 local spells=dofile(SPELL_FILE)
 local events,log,sent,shown={},{},{},{}
 local tick,zone,blocked,leader,status,chat=10000,1,false,101,0,0
-local members={}
+local members,zoning={},false
 local function party(...)
     members={{name='Example',player=true}}
     for _,id in ipairs({...}) do
@@ -24,7 +24,7 @@ ashita={events={register=function(name,_,fn) events[name]=fn end},
         return false
     end},time={get_tick64=function() return tick end}}
 local p={
-    GetMemberTargetIndex=function(_,i) return i+1 end,
+    GetMemberTargetIndex=function(_,i) return zoning and 0 or i+1 end,
     GetMemberServerId=function(_,i) return 101+i end,
     GetMemberName=function(_,i) return members[i+1].name end,
     GetMemberHP=function() return 500 end,
@@ -33,7 +33,7 @@ local p={
     GetAlliancePartyMemberCount1=function() return #members end,
     GetAlliancePartyLeaderServerId1=function() return leader end}
 local entity={
-    GetServerId=function(_,i) return 100+i end,
+    GetServerId=function(_,i) return members[i] and members[i].far and 0 or 100+i end,
     GetStatus=function() return status end,
     GetName=function(_,i) return members[i].name end,
     GetSpawnFlags=function(_,i) return members[i].player and 525 or 4366 end,
@@ -41,8 +41,9 @@ local entity={
     GetLookHair=function(_,i) return members[i].model or 0 end,
     GetLookHead=function() return 0 end}
 local timer=0
+local items={[2884]=true,[2887]=true}
 local mm={GetParty=function() return p end,GetEntity=function() return entity end,
-    GetPlayer=function() return {HasSpell=function() return true end,HasKeyItem=function() return true end} end,
+    GetPlayer=function() return {HasSpell=function() return true end,HasKeyItem=function(_,id) return items[id] end} end,
     GetRecast=function() return {GetSpellTimer=function() return timer end} end}
 local keyboard={GetBlockInput=function() return blocked end,SetBlockInput=function(_,b) blocked=b end}
 AshitaCore={
@@ -133,5 +134,22 @@ cmd('debug');cmd('delete wasd')
 local book=require('tdk_profiles').load({name='Example',id=101})
 assert(#book.sets==0 and book.scale==125 and book.theme=='windurst' and book.delay==9)
 cmd();frame();assert(shown['No profiles yet'])
+items={[2884]=true,[2886]=true};assert(roster.snapshot().limit==4)
+items={[2887]=true};assert(roster.snapshot().limit==5)
+members={{name='Example',player=true},{name='Bobby',player=true,far=true}}
+assert(not roster.snapshot().error,'distant player must not look like loading data')
+-- Zoning hides the player for a while but must keep the panel and draft.
+party(910);cmd('new');frame();assert(shown['Save profile'])
+click(375,94);assert(blocked) -- the panel is at 125%
+zoning=true;frame();assert(not next(shown) and not blocked)
+local move={x=100,y=100,message=513};events.mouse(move);assert(not move.blocked)
+frame(20000);zoning=false;zone=3;frame()
+assert(shown['Save profile'] and shown['Set 1'],'draft lost while zoning')
+-- A long absence is a logout, whether or not a frame ran in between.
+zoning=true;frame();frame(61000);zoning=false;frame()
+assert(not next(shown));cmd();frame();assert(shown['No profiles yet'])
+zoning=true;frame();tick=tick+61000;zoning=false;frame();assert(not next(shown));cmd();frame()
+click(650,30);assert(not next(shown)) -- both halves of the closing click
+local up={x=698,y=110,message=514};events.mouse(up);assert(not up.blocked)
 events.unload();assert(not blocked)
 print('Ashita simulation passed for 122 trusts, GUI, profile persistence, commands, queue and party guards')

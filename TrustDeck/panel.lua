@@ -111,19 +111,17 @@ local function draw_label(key, item)
             text.set_text(name,item.str)
         end
         -- Windower can report the previous caption's width until it renders.
-        -- Recheck centered captions on refresh instead of caching that width.
-        if changed or item.align == 'center' then
-            local tw, th = text.get_extents(name)
-            if tw > item.w and (item.align ~= 'center' or not changed) then
-                local len = math.max(1, math.floor(#item.str * item.w / tw) - 2)
-                repeat
-                    text.set_text(name,item.str:sub(1,len)..'...')
-                    tw, th = text.get_extents(name)
-                    len = len-1
-                until tw <= item.w or len < 1
-            end
-            if changed or (tw > 0 and th > 0) then old.tw, old.th = tw, th end
+        -- Recheck every caption on refresh instead of caching that size.
+        local tw, th = text.get_extents(name)
+        if tw > item.w and (item.align ~= 'center' or not changed) then
+            local len = math.max(1, math.floor(#item.str * item.w / tw) - 2)
+            repeat
+                text.set_text(name,item.str:sub(1,len)..'...')
+                tw, th = text.get_extents(name)
+                len = len-1
+            until tw <= item.w or len < 1
         end
+        if changed or (tw > 0 and th > 0) then old.tw, old.th = tw, th end
         local offset = item.align == 'center' and (item.w-old.tw)/2
             or item.align == 'right' and item.w-old.tw or 0
         x, y = x+math.floor(offset), y+math.floor((item.h-old.th)/2)

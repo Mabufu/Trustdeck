@@ -159,7 +159,9 @@ function panel.finish(status, compact)
 end
 
 function panel.hide()
-    origin, hits, boxes, labels, capture, drag=nil, {}, {}, {}, nil, nil
+    -- Keep capture so the release of the click that closed the panel is
+    -- also kept from the game.
+    origin, hits, boxes, labels, drag=nil, {}, {}, {}, nil
 end
 
 function panel.toggle_plain()

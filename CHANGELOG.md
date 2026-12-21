@@ -6,6 +6,12 @@
 - Both panels start hidden. Use the loader’s toggle command to open or close the panel. Removed the separate `show` and `hide` commands.
 - Updated keyboard handling for profile names and trust search. Click outside the panel to return control to the game.
 - **The delete command now removes a profile immediately.** Omit the name to delete the selected profile. Both GUI delete buttons still ask for confirmation.
+- Fixed the five-trust limit. It now requires Rhapsody in Crimson. Rhapsody in Azure no longer counts.
+- Fixed summoning and dismissal stopping with “Party data is loading” when another player was in the zone but out of range.
+- Selecting a profile or moving the panel no longer replaces the `.bak` file, so an accidental deletion stays recoverable.
+- Commands blocked by an open draft now say so, including when the panel is closed.
+- Windower: labels realign after a late text measurement.
+- Ashita: the panel and any draft survive zoning. The game no longer receives the mouse release after closing the panel.
 
 ## [1.0.1](https://github.com/Mabufu/Trustdeck/releases/tag/v1.0.1) · 2026-12-13
 
