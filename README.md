@@ -19,7 +19,7 @@
 
 Both test builds passed simulations and need in-game testing. Ashita targets the English retail client.
 
-**Published release** · [Windower 4 v1.0.1 ZIP](https://github.com/Mabufu/Trustdeck/raw/refs/tags/v1.0.1/TrustDeck.zip) · [Changelog](CHANGELOG.md)
+**Published release** · [Windower 4 v1.0.1 ZIP](https://github.com/Mabufu/Trustdeck/raw/refs/tags/v1.0.1/TrustDeck.zip) · [Changelog](CHANGELOG.md) · [Maintainer handoff](HANDOFF.md)
 
 ## Quick start
 
