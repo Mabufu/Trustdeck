@@ -1,6 +1,6 @@
 addon.name='trustdeck'
 addon.author='Codex'
-addon.version='1.0.1-ashita-test'
+addon.version='1.0.1-ashita-test2'
 addon.desc='Manage and summon ordered trust profiles.'
 require('common')
 local bit=require('bit')
