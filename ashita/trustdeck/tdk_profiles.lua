@@ -118,7 +118,12 @@ function profiles.save(book)
     if book.readonly then return 'Read-only. Check the profile file and reload.' end
     local data = encode(book)
     if data == book.original then return end
-    if book.original and not write(book.path..'.bak', book.original) then
+    -- Selecting a profile or moving the panel only changes the header. Keep
+    -- the backup from the last lineup change, so a deletion stays recoverable.
+    local function sets(str) return str:match('\n(.*)$') end
+    local backup = book.path..'.bak'
+    if book.original and (sets(data) ~= sets(book.original) or not read(backup))
+        and not write(backup, book.original) then
         return 'Backup failed. Check data/ permissions.'
     end
     if not write(book.path, data) then

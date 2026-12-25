@@ -20,7 +20,7 @@ local player = {name='Example', id=121, status=0}
 local info = {zone=1, logged_in=true}
 local screen = {ui_x_res=1280, ui_y_res=720}
 local party, events, commands, messages, recasts, learned = {}, {}, {}, {}, {}, {}
-local items = {2886,2884}
+local items = {2887,2884}
 local now = 5
 os.clock = function() return now end
 local function exists(path)
@@ -368,6 +368,16 @@ recasts[980]=0
 party_of(0,0,0)
 cmd('summon')
 message('slots')
+-- A player in the zone but out of entity range has a name and no mob.
+party_of()
+party.party1_count=2
+party.p1={name='Bobby',zone=info.zone}
+assert(not roster.snapshot().error,'distant player must not look like loading data')
+party.p1.name=nil
+assert(roster.snapshot().error:find('loading'))
+party.p1.name='Shantotto'
+assert(roster.snapshot().error,'a possible trust must still wait')
+party_of(0,0,0)
 party.party1_leader=111
 cmd('summon')
 message('leader')
@@ -386,7 +396,10 @@ cmd('summon')
 assert(#commands==6)
 cmd('stop')
 assert(not summon.running())
-items={2886}
+items={2884,2885,2886}
+assert(roster.snapshot().limit==4,'Azure does not add a fifth trust')
+items={2887}
+assert(roster.snapshot().limit==5)
 frame(10)
 party_of()
 cmd('summon','solo')
@@ -612,6 +625,16 @@ message('Profile not found')
 assert(#profiles.load(player).sets==3)
 cmd('delete','second','PROFILE')
 message('Deleted Second profile.')
+local function backup()
+    local file = assert(io.open(root..'/data/Sandbox_444.txt.bak'))
+    local data = file:read('*a')
+    file:close()
+    return data
+end
+assert(backup():find('Second profile',1,true))
+require('interface').select(1)
+require('interface').select(2)
+assert(backup():find('Second profile',1,true),'selection must not replace the backup')
 assert(not require('interface').visible and not shown('Delete Second profile?'))
 local after = profiles.load(player)
 assert(#after.sets==2 and after.selected==2 and after.sets[2].name=='Third')
@@ -804,6 +827,30 @@ for _,percent in ipairs({70,100,125,200}) do
     assert(centered,'Missing Summon caption')
     capture('center_'..percent)
 end
+-- Other alignments must settle too, including text first measured as empty.
+events.logout()
+player.name,player.id='Measure',559
+party_of(910)
+events.login()
+windower.text.get_extents=function(id) if stale then return 0,0 end return extents(id) end
+stale=true
+cmd('plain') -- rebuild every label
+cmd('plain')
+stale=false
+frame()
+local settled=0
+for id,item in pairs(windower.text.objects) do
+    local str=item.text[1]
+    if item.visibility[1] and (str=='1 / 5 trusts in party' or str=='In party' or str=='TrustDeck') then
+        local w,h=extents(id)
+        if str~='TrustDeck' then
+            assert(item.location[1]+w-48==(str=='In party' and 528 or 487),str..' not right aligned')
+        end
+        if str~='In party' then assert(math.abs(2*(item.location[2]-80)+h-48)<=1,str..' not centered vertically') end
+        settled=settled+1
+    end
+end
+assert(settled==3)
 windower.text.get_extents=extents
 print('Summon centered after delayed measurement at 70%, 100%, 125% and 200%')
 -- Isolate dismissal tests on a character with no saved sets.
@@ -905,7 +952,13 @@ check_hidden()
 party.party1_leader=player.id
 cmd('new')
 cmd('unsummon')
-message('Finish the current action')
+message('Save or cancel your draft')
+cmd()
+for _,name in ipairs({'unsummon','summon','new','theme'}) do
+    cmd(name)
+    message(name=='summon' and 'Profile not found' or 'open draft first. Use //tdk')
+end
+cmd()
 click(275,355)
 assert(#commands==before_chat and not summon.running())
 cmd()

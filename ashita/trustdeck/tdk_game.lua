@@ -60,7 +60,7 @@ function game.get_party()
 end
 function game.get_key_items()
     local items={}
-    for _,id in ipairs({2884,2886}) do
+    for _,id in ipairs({2884,2887}) do
         if yes(mm:GetPlayer():HasKeyItem(id)) then items[#items+1]=id end
     end
     return items

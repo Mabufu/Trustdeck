@@ -4,11 +4,11 @@
 
 ## What’s running
 
-This handoff covers the [source and packages at f341eab](https://github.com/Mabufu/Trustdeck/tree/f341eabfdcc6fe8e2f570573e84818c82f6cf336). Use the [download table](README.md#choose-your-loader) for the current test builds. The root `TrustDeck.zip` is the older Windower package.
+This handoff covers the test builds listed below, including the fixes in [pull request #1](https://github.com/Mabufu/Trustdeck/pull/1). Those fixes passed simulation only. Use the [download table](README.md#choose-your-loader) for the current test builds. The root `TrustDeck.zip` is the older Windower package.
 
 | | [Windower 4](TrustDeck/README.md) | [Ashita v4](ashita/trustdeck/README.md) |
 | --- | --- | --- |
-| Debug version | `1.0.1-toggle` | `1.0.1-ashita-test` |
+| Debug version | `1.0.1-toggle2` | `1.0.1-ashita-test2` |
 | Entry point | [TrustDeck.lua](TrustDeck/TrustDeck.lua) | [trustdeck.lua](ashita/trustdeck/trustdeck.lua) |
 | Load | `//lua load TrustDeck` | `/addon load trustdeck` |
 | Toggle, diagnose | `//tdk`, `//tdk debug` | `/tdk`, `/tdk debug` |
@@ -22,10 +22,10 @@ Back up each loader’s `data` folder. Use disposable profiles and stand idle in
 
 1. **Load and toggle.** Log in, reload, and try a macro with the panel closed. Expect no startup panel and one action per invocation. Windower can deliver one command through multiple events.
 2. **Check typing.** Click a profile name and type `WASD`. Previously these keys moved the character while the on-screen keys worked. Verify that only the name changes. Test Enter, Esc, clicking outside, switching windows and unloading while focused. Confirm game controls return. Repeat in trust search. On Windower, see [input blocking issue #788](https://github.com/Windower/Issues/issues/788).
-3. **Check party identity before dismissing.** Manually summon a trust and compare the debug output, visible names and **From party** order. Try Shantotto and Shantotto II separately. Include another player if possible. Stop if a player appears as a trust. On Ashita, inspect the slot ID, spawn flags, owner and model lookup in [tdk_game.lua](ashita/trustdeck/tdk_game.lua) if detection differs.
-4. **Exercise the queue.** Start with a single missing trust. Summon twice and verify the second call skips it. Try a longer lineup, stop mid-queue and zone during a separate run. **Switch set** asks before dismissing extras. **Dismiss all** and `unsummon` start immediately. Use them only when ready to release all active trusts.
-5. **Check persistence.** Save, reorder, rename and reload. Test the GUI delete confirmation and Cancel. The text command deletes immediately, so use an explicit disposable name. Omitting the name deletes the selected profile. Verify unrelated profiles and party members stay intact.
-6. **Check layout.** Inspect the summon label, trust names, dragging and click targets at 70%, 100% and a larger scale. Check a light and a dark theme. The README images are simulated Windower previews.
+3. **Check party identity before dismissing.** Manually summon a trust and compare the debug output, visible names and **From party** order. Try Shantotto and Shantotto II separately. Include another player if possible, both nearby and far away in the same zone. A distant player must not block summoning. Stop if a player appears as a trust. On Ashita, inspect the slot ID, spawn flags, owner and model lookup in [tdk_game.lua](ashita/trustdeck/tdk_game.lua) if detection differs.
+4. **Exercise the queue.** Start with a single missing trust. Summon twice and verify the second call skips it. Try a longer lineup, stop mid-queue and zone during a separate run. Check that five trusts are allowed only with Rhapsody in Crimson. **Switch set** asks before dismissing extras. **Dismiss all** and `unsummon` start immediately. Use them only when ready to release all active trusts.
+5. **Check persistence.** Save, reorder, rename and reload. Test the GUI delete confirmation and Cancel. The text command deletes immediately, so use an explicit disposable name. Omitting the name deletes the selected profile. Verify unrelated profiles and party members stay intact. Zone with a draft open and check that the panel and draft remain. On Ashita, also log out for over 60 seconds and check that the panel starts hidden.
+6. **Check layout.** Inspect the summon label, trust names, right-aligned header and “In party” labels, dragging and click targets at 70%, 100% and a larger scale. Check a light and a dark theme. The README images are simulated Windower previews.
 
 ## Where to change behavior
 
@@ -42,7 +42,8 @@ The loaders have separate Lua implementations. A fix in one directory does not p
 
 - **Party safety.** A name alone cannot authorize dismissal. Recheck the live party after each action. If the expected change never arrives, the queue times out after 12 seconds.
 - **Cast timing.** The next cast waits for both the configured interval since the previous cast and three seconds since the trust joined. The interval defaults to seven seconds and supports 6–30. Preserve recovery timing across stop and restart.
-- **Profiles.** The character’s `.txt` stores ordered spell IDs and settings. The `.theme` file stores the palette. Preserve legacy headers and the `.bak` recovery path. Both loaders can [use a copy of the same files](ashita/trustdeck/README.md#bring-over-windower-profiles). They save independently.
+- **Zoning on Ashita.** Player data disappears while zoning, so the panel is suspended and the queue stops. An absence of 60 seconds counts as a logout.
+- **Profiles.** The character’s `.txt` stores ordered spell IDs and settings. The `.theme` file stores the palette. Preserve legacy headers and the `.bak` recovery path. An existing backup changes only when the saved lineups or names change, not on selection or panel moves. Both loaders can [use a copy of the same files](ashita/trustdeck/README.md#bring-over-windower-profiles). They save independently.
 
 ## Verify and package
 

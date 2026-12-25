@@ -19,6 +19,15 @@ ui.report = report
 
 function ui.blur() searching = false end
 
+-- A draft survives closing the panel, so say what is blocking a macro.
+local function busy()
+    if draft then
+        return ui.visible and 'Save or cancel your draft first.'
+            or 'Save or cancel your open draft first. Use /tdk to show it.'
+    end
+    if modal or summon.running() then return 'Finish the current action first.' end
+end
+
 local capturing, release_at = false, nil
 local held, shifts = {}, {}
 local function block_game_keys(enable)
@@ -163,14 +172,14 @@ local function stop()
 end
 
 function ui.start(index)
-    if draft or modal or summon.running() then return report('Finish the current action first.') end
+    if busy() then return report(busy()) end
     if not index or not book.sets[index] then return report('Choose a saved profile first.') end
     if book.selected ~= index then ui.select(index) end
     summon.start(selected().ids, nil, report, book.delay)
 end
 
 function ui.unsummon()
-    if draft or modal or summon.running() then return report('Finish the current action first.') end
+    if busy() then return report(busy()) end
     local ids, err = roster.capture()
     if err then return report(err) end
     -- The queue verifies the live list again before sending each dismissal.
@@ -306,7 +315,7 @@ local function name_editor()
 end
 
 function ui.edit(source)
-    if summon.running() or draft or modal then return report('Finish the current action first.') end
+    if busy() then return report(busy()) end
     local index, name, ids = #book.sets+1, next_name(), {}
     if source == 'party' then
         local captured, err = roster.capture()
@@ -325,7 +334,7 @@ end
 
 function ui.capture(name)
     if not name or name == '' then return ui.edit('party') end
-    if draft or modal or summon.running() then return report('Finish the current action first.') end
+    if busy() then return report(busy()) end
     local ids, err = roster.capture()
     if err then return report(err) end
     err = profiles.change(book, #book.sets+1, {name=name,ids=ids})
@@ -432,7 +441,7 @@ function ui.theme(value)
         end
         return game.log(table.concat(names,' | '))
     end
-    if modal or draft or summon.running() then return report('Finish the current action first.') end
+    if busy() then return report(busy()) end
     if value == '' then
         modal = {preview=book.theme}
         ui.show(true)
